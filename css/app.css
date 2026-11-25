@@ -48,7 +48,7 @@ button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 @media(max-width:900px){.grid{grid-template-columns:1fr}}
 
 .dim{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:18px 20px;margin-bottom:16px}
-.dim-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.dim-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:6px}
 .dim-num{width:30px;height:30px;flex:none;border-radius:8px;background:var(--navy);color:var(--on-fill);display:grid;place-items:center;font-family:"Archivo";font-weight:700;font-size:15px}
 .dim-head h3{font-size:18px;font-weight:700;letter-spacing:-.01em;flex:1}
 .dim-sub{color:var(--muted);font-size:13px;margin:0 0 14px}
@@ -61,6 +61,8 @@ select:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
 .crit:first-of-type{border-top:none}
 .crit .cname{font-size:14px}
 .crit .val{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:14px;text-align:right;color:var(--brand)}
+/* Too narrow for the name, slider and score side by side: the name gets its own line. */
+@media(max-width:374px){.crit{grid-template-columns:1fr 34px;row-gap:6px}.crit .cname{grid-column:1/-1}}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:5px;background:var(--inset);outline:none}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;background:var(--brand);border:2px solid var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.25);cursor:pointer}
 input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--brand);border:2px solid var(--surface);cursor:pointer}
