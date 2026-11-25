@@ -102,7 +102,7 @@ export const DEFAULT_MODEL = {
       notYetBelow: 40, // where the Prepare band starts; the prototype used 45
       buildReadiness: 70,
       buildOverall: 60,
-      buyOverall: 55,
+      buyOverall: 60, // where the Pilot band starts; the prototype used 55
     },
     outcomes: {
       notYet:

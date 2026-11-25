@@ -20,14 +20,17 @@ const everyDimensionAt = (score, priority = "Med") => ({
   priorities: DEFAULT_MODEL.dimensions.map(() => priority),
 });
 
-describe("legacy baselines (pinned from legacy/scorecard-v1.html)", () => {
+// Scores, verdicts and dimensions are pinned from legacy/scorecard-v1.html. The build-vs-buy
+// call and the gap follow the current rules in CLAUDE.md; only balanced's call differs from
+// the legacy file, which said "Lean buy".
+describe("example plant baselines", () => {
   const baselines = [
     {
       preset: "balanced",
       overall: 55,
       verdict: "Prepare",
       dimensions: [83, 42, 33, 58, 42],
-      buildVsBuy: "buy",
+      buildVsBuy: "prepareThenBuy",
       gap: "Organizational Readiness",
     },
     {
@@ -128,15 +131,15 @@ describe("build vs. buy", () => {
     // Not yet: overall below 40, whatever the readiness score
     [39, 0, "notYet"],
     [39, 100, "notYet"],
-    // Prepare, then buy: 40–54
+    // Prepare, then buy: 40–59
     [40, 0, "prepareThenBuy"],
     [40, 100, "prepareThenBuy"],
     [44, 100, "prepareThenBuy"],
-    [54, 100, "prepareThenBuy"],
-    // Lean buy: 55 and up without enough readiness to build
-    [55, 0, "buy"],
-    [55, 100, "buy"],
-    [59, 100, "buy"],
+    [55, 100, "prepareThenBuy"],
+    [59, 0, "prepareThenBuy"],
+    [59, 100, "prepareThenBuy"],
+    // Lean buy: 60 and up without enough readiness to build
+    [60, 0, "buy"],
     [60, 69.9, "buy"],
     [100, 69.9, "buy"],
     // Lean build: overall 60+ and Organizational Readiness 70+
@@ -148,13 +151,19 @@ describe("build vs. buy", () => {
       assert.equal(bvbKey(overall, readiness), key));
   }
 
-  test("'Not yet' applies exactly when the verdict is 'Not Ready'", () => {
+  test("never contradicts the verdict", () => {
+    const allowed = {
+      "Not Ready": ["notYet"],
+      Prepare: ["prepareThenBuy"],
+      Pilot: ["buy", "build"],
+      "Adopt & Scale": ["buy", "build"],
+    };
     for (let overall = 0; overall <= 100; overall++) {
-      for (const readiness of [0, 50, 70, 100]) {
-        assert.equal(
-          bvbKey(overall, readiness) === "notYet",
-          verdictLabel(overall) === "Not Ready",
-          `overall ${overall}, readiness ${readiness}`,
+      for (const readiness of [0, 50, 69.9, 70, 100]) {
+        const key = bvbKey(overall, readiness);
+        assert.ok(
+          allowed[verdictLabel(overall)].includes(key),
+          `overall ${overall}, readiness ${readiness}: ${verdictLabel(overall)} with ${key}`,
         );
       }
     }

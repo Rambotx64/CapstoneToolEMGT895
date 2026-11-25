@@ -30,7 +30,7 @@ legacy/scorecard-v1.html
 - Each criterion scored 1–5 (weak → strong). Dimension score = mean of its criteria, scaled `(mean − 1) / 4 × 100`.
 - Overall = priority-weighted mean of dimension scores. Priority weights: Low = 1, Med = 2, High = 3.
 - Verdict bands: Adopt & Scale ≥ 80, Pilot 60–79, Prepare 40–59, Not Ready < 40.
-- Build vs. buy: see `bvb()` in the legacy file, except that "Not yet" applies below 40 (Aaron, 2026-11-25; the legacy file used 45), so it lines up with the Not Ready band.
+- Build vs. buy: see `bvb()` in the legacy file, with two thresholds changed (Aaron, 2026-11-25) so the call never contradicts the verdict: "Not yet" applies below 40 (legacy 45) and "Lean buy" starts at 60 (legacy 55). Not Ready → Not yet; Prepare → Prepare, then buy; Pilot and above → Lean buy, or Lean build when Organizational Readiness ≥ 70.
 - Biggest gap = the dimension with the most priority-weighted points missing, `weight × (100 − score)`; a tie goes to the first dimension listed (Aaron, 2026-11-25; the legacy file used the lowest score).
 All thresholds and weights move into `config.js` so the Editable Model feature can change them.
 
