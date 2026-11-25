@@ -125,12 +125,13 @@ describe("verdict bands", () => {
 
 describe("build vs. buy", () => {
   const cases = [
-    // Not yet: overall below 45, whatever the readiness score
-    [44, 0, "notYet"],
-    [44, 100, "notYet"],
-    // Prepare, then buy: 45–54
-    [45, 0, "prepareThenBuy"],
-    [45, 100, "prepareThenBuy"],
+    // Not yet: overall below 40, whatever the readiness score
+    [39, 0, "notYet"],
+    [39, 100, "notYet"],
+    // Prepare, then buy: 40–54
+    [40, 0, "prepareThenBuy"],
+    [40, 100, "prepareThenBuy"],
+    [44, 100, "prepareThenBuy"],
     [54, 100, "prepareThenBuy"],
     // Lean buy: 55 and up without enough readiness to build
     [55, 0, "buy"],
@@ -146,6 +147,18 @@ describe("build vs. buy", () => {
     test(`overall ${overall}, readiness ${readiness} → ${key}`, () =>
       assert.equal(bvbKey(overall, readiness), key));
   }
+
+  test("'Not yet' applies exactly when the verdict is 'Not Ready'", () => {
+    for (let overall = 0; overall <= 100; overall++) {
+      for (const readiness of [0, 50, 70, 100]) {
+        assert.equal(
+          bvbKey(overall, readiness) === "notYet",
+          verdictLabel(overall) === "Not Ready",
+          `overall ${overall}, readiness ${readiness}`,
+        );
+      }
+    }
+  });
 
   test("every outcome has text", () => {
     for (const [overall, readiness] of cases) {

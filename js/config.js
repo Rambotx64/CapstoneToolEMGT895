@@ -99,7 +99,7 @@ export const DEFAULT_MODEL = {
     // The dimension that decides whether a plant can own a custom solution.
     readinessKey: "readiness",
     thresholds: {
-      notYetBelow: 45,
+      notYetBelow: 40, // where the Prepare band starts; the prototype used 45
       buildReadiness: 70,
       buildOverall: 60,
       buyOverall: 55,

@@ -30,7 +30,7 @@ legacy/scorecard-v1.html
 - Each criterion scored 1–5 (weak → strong). Dimension score = mean of its criteria, scaled `(mean − 1) / 4 × 100`.
 - Overall = priority-weighted mean of dimension scores. Priority weights: Low = 1, Med = 2, High = 3.
 - Verdict bands: Adopt & Scale ≥ 80, Pilot 60–79, Prepare 40–59, Not Ready < 40.
-- Build vs. buy: see `bvb()` in the legacy file. Its first threshold (overall < 45) does not line up with the 40-point verdict band — see Known defects.
+- Build vs. buy: see `bvb()` in the legacy file, except that "Not yet" applies below 40 (Aaron, 2026-11-25; the legacy file used 45), so it lines up with the Not Ready band.
 - Biggest gap = lowest dimension score.
 All thresholds and weights move into `config.js` so the Editable Model feature can change them.
 
@@ -44,7 +44,7 @@ All thresholds and weights move into `config.js` so the Editable Model feature c
 
 ## Known defects in the legacy file (fix during step 1, as separate commits after the zero-change refactor)
 - Dark-text override leaks into light mode: selectors like `:root:not([data-theme="light"]) .pill`, `.lens-num` and pressed `button.preset` sit outside the `prefers-color-scheme: dark` media query, so in light mode the verdict pill, dimension numbers and active preset button get #0D1220 text on dark fills (fails contrast). Scope them to dark mode only.
-- Build-vs-buy "Not yet" fires below 45 while the verdict band "Prepare" starts at 40, so a 40–44 plant reads "Prepare" and "Not yet" at once. Ask Aaron which threshold is intended before changing it; do not guess.
+- RESOLVED 2026-11-25: Build-vs-buy "Not yet" fired below 45 while the verdict band "Prepare" starts at 40, so a 40–44 plant read "Prepare" and "Not yet" at once. Aaron chose below 40.
 - Biggest gap ignores priority weights (a Low-priority dimension can be flagged over a High-priority one). Flag to Aaron; offer a weighted-gap option rather than silently changing the rule.
 
 ## Working rules
