@@ -18,7 +18,6 @@ export const DEFAULT_MODEL = {
       criteria: [
         {
           name: "Alignment with operational & business goals",
-          // DRAFT — Aaron to review
           anchors: {
             1: "AI inspection is not tied to any plant or business goal; interest comes from the technology itself, a vendor, or outside pressure.",
             3: "AI inspection supports a stated goal, such as lower scrap or fewer customer complaints, but no target has been set for it.",
@@ -27,7 +26,6 @@ export const DEFAULT_MODEL = {
         },
         {
           name: "Priority vs. competing initiatives",
-          // DRAFT — Aaron to review
           anchors: {
             1: "AI inspection is not on the plant's priority list; other projects claim the people, time, and line access it would need.",
             3: "AI inspection is on the priority list, but its people or line time are pulled whenever a more urgent project appears.",
@@ -36,7 +34,6 @@ export const DEFAULT_MODEL = {
         },
         {
           name: "Clarity of the problem AI would solve",
-          // DRAFT — Aaron to review
           anchors: {
             1: "The need is described only in general terms, such as “improve quality”; no product, defect, or inspection step has been named.",
             3: "The product line and defects are named, but today's cost, missed defects, or inspection errors have not been measured.",
@@ -53,7 +50,6 @@ export const DEFAULT_MODEL = {
       criteria: [
         {
           name: "Strength of the ROI / payback case",
-          // DRAFT — Aaron to review
           anchors: {
             1: "No payback estimate exists, or benefits are claimed without figures from the plant.",
             3: "A payback estimate uses some of the plant's own scrap, labor, and warranty costs, but key assumptions are untested.",
@@ -62,7 +58,6 @@ export const DEFAULT_MODEL = {
         },
         {
           name: "Budget & capital-approval path",
-          // DRAFT — Aaron to review
           anchors: {
             1: "No budget has been identified, and the approval steps and approvers are unknown.",
             3: "The approval steps are known and a likely budget has been identified, but no request has been submitted.",
@@ -71,7 +66,6 @@ export const DEFAULT_MODEL = {
         },
         {
           name: "Total-cost-of-ownership clarity",
-          // DRAFT — Aaron to review
           anchors: {
             1: "Only the purchase price has been considered; integration, support, and upkeep costs are unknown.",
             3: "Purchase, installation, and integration costs are estimated, but ongoing costs such as licenses, support, and updates for new products are rough guesses.",
@@ -88,7 +82,6 @@ export const DEFAULT_MODEL = {
       criteria: [
         {
           name: "Data availability & quality",
-          // DRAFT — Aaron to review
           anchors: {
             1: "Inspection results are on paper, scattered, or not kept, and defects are recorded differently from shift to shift.",
             3: "Inspection results or images are stored electronically for some lines, but there are gaps and inspectors do not classify defects the same way.",
@@ -97,7 +90,6 @@ export const DEFAULT_MODEL = {
         },
         {
           name: "Technical skills / talent to support it",
-          // DRAFT — Aaron to review
           anchors: {
             1: "No one on site could support the system; every problem would wait on the vendor or corporate staff.",
             3: "A few people have relevant automation, camera-inspection, or data skills, but they have other duties and would lean on the vendor for most problems.",
@@ -106,7 +98,6 @@ export const DEFAULT_MODEL = {
         },
         {
           name: "Process & infrastructure maturity",
-          // DRAFT — Aaron to review
           anchors: {
             1: "The inspection process is undocumented and varies by shift; network, power, or space at the line would need major work.",
             3: "The inspection process is documented but not always followed; line equipment and network could support a pilot after some upgrades.",
@@ -123,7 +114,6 @@ export const DEFAULT_MODEL = {
       criteria: [
         {
           name: "Workforce acceptance (low resistance)",
-          // DRAFT — Aaron to review
           anchors: {
             1: "Inspectors and operators expect AI to replace them, and many openly oppose it.",
             3: "Opinions are mixed: some inspectors and operators are interested, while others doubt the system or worry about their roles.",
@@ -132,7 +122,6 @@ export const DEFAULT_MODEL = {
         },
         {
           name: "Change-management & training plan",
-          // DRAFT — Aaron to review
           anchors: {
             1: "There is no plan for training or for how inspection roles, procedures, and staffing will change.",
             3: "Training and role changes are outlined, but without a schedule, a budget, or an owner.",
@@ -141,7 +130,6 @@ export const DEFAULT_MODEL = {
         },
         {
           name: "Leadership sponsorship",
-          // DRAFT — Aaron to review
           anchors: {
             1: "No leader has taken ownership; support is limited to general interest.",
             3: "A plant leader backs the project in meetings but has not committed time or resources, or accepted accountability for the result.",
@@ -158,7 +146,6 @@ export const DEFAULT_MODEL = {
       criteria: [
         {
           name: "Reliability & accountability for AI decisions",
-          // DRAFT — Aaron to review
           anchors: {
             1: "No one has defined how accurate the system must be or who answers for a wrong accept or reject decision.",
             3: "Accuracy targets exist and a person can override the system, but its results are not routinely checked and responsibility is informal.",
@@ -167,7 +154,6 @@ export const DEFAULT_MODEL = {
         },
         {
           name: "Data security & compliance",
-          // DRAFT — Aaron to review
           anchors: {
             1: "No one has reviewed where inspection data would be stored, who could see it, or which customer and regulatory rules apply.",
             3: "The main security and compliance requirements are known, but IT and compliance have not signed off and questions remain open.",
@@ -176,7 +162,6 @@ export const DEFAULT_MODEL = {
         },
         {
           name: "Ethics & quality-liability handling",
-          // DRAFT — Aaron to review
           anchors: {
             1: "Effects on workers and liability for a defect the system misses have not been discussed.",
             3: "Ethics and liability concerns have been raised and guidelines drafted, but legal, quality, and HR have not agreed on them.",
