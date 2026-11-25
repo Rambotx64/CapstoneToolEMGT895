@@ -29,13 +29,20 @@ export function buildVsBuy(overall, readinessScore, { thresholds, outcomes }) {
   return { key, text: outcomes[key] };
 }
 
-/** Index of the lowest (unrounded) dimension score; the first one listed wins a tie. */
-export function biggestGapIndex(dimensionScores) {
-  let lowest = 0;
-  dimensionScores.forEach((score, i) => {
-    if (score < dimensionScores[lowest]) lowest = i;
+// Gaps closer than this are a tie; it only absorbs floating-point error.
+const GAP_TOLERANCE = 1e-9;
+
+/**
+ * Index of the dimension with the most priority-weighted points missing, weight × (100 − score):
+ * the one whose closing would raise the overall score most. The first one listed wins a tie.
+ */
+export function biggestGapIndex(dimensionScores, priorities, weights) {
+  const missing = dimensionScores.map((score, i) => weights[priorities[i]] * (100 - score));
+  let biggest = 0;
+  missing.forEach((points, i) => {
+    if (points > missing[biggest] + GAP_TOLERANCE) biggest = i;
   });
-  return lowest;
+  return biggest;
 }
 
 /** Full result for one plant: { scores: number[][], priorities: string[] }, in dimension order. */
@@ -43,11 +50,13 @@ export function assess(model, plant) {
   const dimensionScores = plant.scores.map((values) => dimensionScore(values, model.scale));
   const overall = overallScore(dimensionScores, plant.priorities, model.weights);
   const readinessIndex = model.dimensions.findIndex((d) => d.key === model.buildVsBuy.readinessKey);
+  const gapIndex = biggestGapIndex(dimensionScores, plant.priorities, model.weights);
   return {
     dimensionScores,
     overall,
     verdict: verdictFor(overall, model.bands),
     buildVsBuy: buildVsBuy(overall, dimensionScores[readinessIndex], model.buildVsBuy),
-    gapIndex: biggestGapIndex(dimensionScores),
+    gapIndex,
+    gapPriority: plant.priorities[gapIndex],
   };
 }

@@ -32,7 +32,7 @@ export function createResults(model) {
   });
 
   return {
-    update({ dimensionScores, overall, verdict, buildVsBuy, gapIndex }) {
+    update({ dimensionScores, overall, verdict, buildVsBuy, gapIndex, gapPriority }) {
       const color = `var(--${verdict.tone})`;
 
       gaugeArc.style.strokeDashoffset = (GAUGE_LENGTH * (1 - overall / 100)).toFixed(1);
@@ -44,8 +44,9 @@ export function createResults(model) {
       verdictText.textContent = verdict.text;
       bvbText.textContent = buildVsBuy.text;
 
+      // The priority is shown because the biggest gap is not always the lowest score.
       const gap = model.dimensions[gapIndex];
-      gapText.textContent = `${gap.name} (${Math.round(dimensionScores[gapIndex])}/100) — the dimension holding the decision back.`;
+      gapText.textContent = `${gap.name} (${Math.round(dimensionScores[gapIndex])}/100, ${gapPriority} priority) — the dimension holding the decision back.`;
 
       radar.update(dimensionScores);
       dimensionScores.forEach((score, i) => {

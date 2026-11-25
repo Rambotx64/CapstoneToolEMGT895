@@ -181,24 +181,67 @@ describe("build vs. buy", () => {
   });
 });
 
-describe("biggest gap", () => {
-  test("is the lowest dimension score", () => {
-    assert.equal(biggestGapIndex([83, 42, 33, 58, 42]), 2);
+describe("biggest gap (priority weight × points missing)", () => {
+  const gap = (scores, priorities) => biggestGapIndex(scores, priorities, weights);
+  const allMed = (scores) => gap(scores, scores.map(() => "Med"));
+
+  test("is the lowest dimension score when priorities are equal", () => {
+    assert.equal(allMed([83, 42, 33, 58, 42]), 2);
+  });
+
+  test("lets a High-priority gap outrank a lower score at Low priority", () => {
+    assert.equal(gap([40, 45], ["Low", "High"]), 1); // 60 vs. 165 points
+  });
+
+  test("still flags a Low-priority dimension when its gap is large enough", () => {
+    assert.equal(gap([10, 80], ["Low", "High"]), 0); // 90 vs. 60 points
   });
 
   test("compares unrounded scores", () => {
-    assert.equal(biggestGapIndex([33.4, 33.3]), 1);
+    assert.equal(allMed([33.4, 33.3]), 1);
   });
 
   test("goes to the first dimension listed on a tie", () => {
-    assert.equal(biggestGapIndex([92, 75, 83, 83, 75]), 1);
+    assert.equal(allMed([92, 75, 83, 83, 75]), 1);
+    assert.equal(allMed([100, 100, 100]), 0);
   });
 
-  test("ignores priority weights (legacy rule, open question for Aaron)", () => {
+  test("is not decided by floating-point error on a tie", () => {
+    // 3 × (100 − 66.67) and 2 × (100 − 50) are both 100 points.
+    const twoThirds = dimensionScore([4, 4, 3], scale);
+    const half = dimensionScore([3, 3, 3], scale);
+    assert.equal(gap([twoThirds, half], ["High", "Med"]), 0);
+    assert.equal(gap([half, twoThirds], ["Med", "High"]), 0);
+  });
+
+  test("is the dimension whose closing raises the overall score most", () => {
+    for (const [name, plant] of Object.entries(PRESETS)) {
+      const { dimensionScores, gapIndex } = assess(DEFAULT_MODEL, plant);
+      const overallIfClosed = dimensionScores.map((_, i) =>
+        overallScore(dimensionScores.with(i, 100), plant.priorities, weights),
+      );
+      assert.equal(overallIfClosed[gapIndex], Math.max(...overallIfClosed), name);
+    }
+  });
+
+  test("is reported with its priority", () => {
+    const plant = everyDimensionAt(4, "Low");
+    plant.scores[3] = [2, 2, 2];
+    plant.priorities[3] = "High";
+    const result = assess(DEFAULT_MODEL, plant);
+    assert.equal(result.gapIndex, 3);
+    assert.equal(result.gapPriority, "High");
+  });
+
+  test("takes its weights from the model it is given", () => {
     const plant = everyDimensionAt(4, "High");
-    plant.scores[4] = [1, 1, 1];
+    plant.scores[4] = [3, 3, 3];
     plant.priorities[4] = "Low";
-    assert.equal(assess(DEFAULT_MODEL, plant).gapIndex, 4);
+    assert.equal(assess(DEFAULT_MODEL, plant).gapIndex, 0); // 75 vs. 50 points
+
+    const flat = structuredClone(DEFAULT_MODEL);
+    flat.weights = { Low: 1, Med: 1, High: 1 };
+    assert.equal(assess(flat, plant).gapIndex, 4); // 25 vs. 50 points
   });
 });
 

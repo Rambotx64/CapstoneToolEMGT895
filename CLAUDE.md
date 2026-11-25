@@ -31,7 +31,7 @@ legacy/scorecard-v1.html
 - Overall = priority-weighted mean of dimension scores. Priority weights: Low = 1, Med = 2, High = 3.
 - Verdict bands: Adopt & Scale ≥ 80, Pilot 60–79, Prepare 40–59, Not Ready < 40.
 - Build vs. buy: see `bvb()` in the legacy file, except that "Not yet" applies below 40 (Aaron, 2026-11-25; the legacy file used 45), so it lines up with the Not Ready band.
-- Biggest gap = lowest dimension score.
+- Biggest gap = the dimension with the most priority-weighted points missing, `weight × (100 − score)`; a tie goes to the first dimension listed (Aaron, 2026-11-25; the legacy file used the lowest score).
 All thresholds and weights move into `config.js` so the Editable Model feature can change them.
 
 ## Features to build (in order)
@@ -45,7 +45,7 @@ All thresholds and weights move into `config.js` so the Editable Model feature c
 ## Known defects in the legacy file (fix during step 1, as separate commits after the zero-change refactor)
 - Dark-text override leaks into light mode: selectors like `:root:not([data-theme="light"]) .pill`, `.lens-num` and pressed `button.preset` sit outside the `prefers-color-scheme: dark` media query, so in light mode the verdict pill, dimension numbers and active preset button get #0D1220 text on dark fills (fails contrast). Scope them to dark mode only.
 - RESOLVED 2026-11-25: Build-vs-buy "Not yet" fired below 45 while the verdict band "Prepare" starts at 40, so a 40–44 plant read "Prepare" and "Not yet" at once. Aaron chose below 40.
-- Biggest gap ignores priority weights (a Low-priority dimension can be flagged over a High-priority one). Flag to Aaron; offer a weighted-gap option rather than silently changing the rule.
+- RESOLVED 2026-11-25: Biggest gap ignored priority weights (a Low-priority dimension could be flagged over a High-priority one). Aaron chose to weight it.
 
 ## Working rules
 - Work in the numbered order; finish and verify one feature before starting the next. Commit after each feature with a clear message.
