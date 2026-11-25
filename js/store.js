@@ -1,0 +1,242 @@
+// Saved plants, kept in the browser's localStorage. The storage is passed in, so this runs and is
+// tested without a browser. Every storage access is in try/catch: storage can be blocked, full,
+// cleared or edited by another tab at any time.
+//
+// Everything is one JSON record under STORAGE_KEY:
+//   { schema: 1, plants: [plant, …], models: { [modelHash]: model } }
+// A plant is
+//   { id, name, notes, createdAt, updatedAt, exampleOf, modelHash, priorities, scores }
+// with priorities as { [dimensionKey]: "Low" | "Med" | "High" } and scores as
+// { [dimensionKey]: { [criterionKey]: 1–5 } }. exampleOf names the example plant it was saved from
+// unchanged, or is null. models holds one copy of each model a plant was scored under. Results
+// (overall, verdict, build vs. buy) are never stored; they are recomputed from the scores.
+
+import { copyName, isStoredPlant, modelHash, nameProblem, notesProblem } from "./plants.js";
+
+// Projects on one GitHub Pages account share an origin, and so a localStorage: hence the prefix.
+export const STORAGE_KEY = "emgt895-scorecard:plants";
+export const SCHEMA = 1;
+
+export const MESSAGES = {
+  unavailable:
+    "Saving isn't available: this browser is blocking the site's storage, as some private windows and strict privacy settings do. The scorecard still works, but nothing can be saved.",
+  newer:
+    "Your saved plants were saved by a newer version of this tool. Reload the page to get the latest version. Until then they are left untouched and saving is turned off.",
+  locked:
+    "Your saved plants couldn't be read or set aside, so saving is turned off to avoid overwriting them.",
+  setAside:
+    "Your saved plants couldn't be read. They have been kept, unchanged, in this browser's storage under a backup name, and saving starts fresh.",
+  full: "Couldn't save: this browser's storage for the site is full. Nothing already saved was lost. Delete a saved plant you no longer need, then try again.",
+  writeFailed: "Couldn't save: the browser refused to store the change. Nothing already saved was lost.",
+  notFound: "That saved plant no longer exists. It may have been deleted in another tab.",
+};
+
+export function hiddenMessage(count) {
+  return count === 1
+    ? "1 saved plant couldn't be read, so it is hidden. It is kept unchanged."
+    : `${count} saved plants couldn't be read, so they are hidden. They are kept unchanged.`;
+}
+
+/** window.localStorage, or null where the browser blocks it (even reading the property can throw). */
+export function browserStorage() {
+  try {
+    const storage = window.localStorage;
+    storage.getItem(STORAGE_KEY);
+    return storage;
+  } catch {
+    return null;
+  }
+}
+
+function randomId() {
+  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  // randomUUID needs a secure context; getRandomValues doesn't.
+  return [...crypto.getRandomValues(new Uint8Array(16))]
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+const isQuotaError = (error) =>
+  error?.name === "QuotaExceededError" ||
+  error?.name === "NS_ERROR_DOM_QUOTA_REACHED" ||
+  error?.code === 22 ||
+  error?.code === 1014;
+
+const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+const copy = (value) => JSON.parse(JSON.stringify(value));
+
+/**
+ * The store over storage (a localStorage-like object, or null when unavailable). now() gives an ISO
+ * timestamp and newId() a unique id; both can be replaced in tests.
+ *
+ * Each change reads storage afresh and writes the whole record with one setItem, so another tab's
+ * changes are not overwritten and a failed write leaves what was saved before intact. Changes
+ * return { ok: true, plant } or { ok: false, message }, where message can be shown to the manager.
+ */
+export function createStore(storage, { now = () => new Date().toISOString(), newId = randomId } = {}) {
+  let pendingNotice = null; // set when unreadable data was set aside, until read() reports it
+
+  /** { status, message, record, plants, hidden }; status is ok, unavailable, newer or locked. */
+  function load() {
+    const blocked = (status) => ({ status, message: MESSAGES[status], record: null, plants: [], hidden: 0 });
+    if (!storage) return blocked("unavailable");
+
+    let raw;
+    try {
+      raw = storage.getItem(STORAGE_KEY);
+    } catch {
+      return blocked("unavailable");
+    }
+
+    let record = { schema: SCHEMA, plants: [], models: {} };
+    if (raw !== null) {
+      let parsed;
+      try {
+        parsed = JSON.parse(raw);
+      } catch {
+        parsed = undefined;
+      }
+      if (isObject(parsed) && Number.isInteger(parsed.schema) && parsed.schema > SCHEMA) return blocked("newer");
+      if (isObject(parsed) && parsed.schema === SCHEMA && Array.isArray(parsed.plants)) {
+        record = { ...parsed, models: isObject(parsed.models) ? parsed.models : {} };
+      } else if (!setAside(raw)) {
+        return blocked("locked");
+      }
+    }
+
+    const plants = record.plants.filter(isStoredPlant);
+    return { status: "ok", message: null, record, plants, hidden: record.plants.length - plants.length };
+  }
+
+  /** Moves unreadable data to a backup key, untouched. False if that couldn't be done. */
+  function setAside(raw) {
+    try {
+      storage.setItem(`${STORAGE_KEY}:unreadable-${now()}`, raw);
+      storage.removeItem(STORAGE_KEY);
+      pendingNotice = MESSAGES.setAside;
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /** Drops model copies no plant uses, then writes the record. A message on failure, else null. */
+  function save(record) {
+    const used = new Set(record.plants.map((plant) => plant?.modelHash));
+    record.models = Object.fromEntries(Object.entries(record.models).filter(([hash]) => used.has(hash)));
+    try {
+      storage.setItem(STORAGE_KEY, JSON.stringify(record));
+      return null;
+    } catch (error) {
+      return isQuotaError(error) ? MESSAGES.full : MESSAGES.writeFailed;
+    }
+  }
+
+  /** Runs change(state) on fresh data; it returns { plant } or { error }, and may edit state.record. */
+  function mutate(change) {
+    const state = load();
+    if (state.status !== "ok") return { ok: false, message: state.message };
+    const outcome = change(state);
+    if (outcome.error) return { ok: false, message: outcome.error };
+    const failure = save(state.record);
+    if (failure) return { ok: false, message: failure };
+    return { ok: true, plant: copy(outcome.plant) };
+  }
+
+  const find = (state, id) => state.plants.find((plant) => plant.id === id);
+  const others = (state, id) => state.plants.filter((plant) => plant.id !== id);
+
+  /** Records the model a plant was scored under; returns its hash. */
+  function addModel(record, model) {
+    const hash = modelHash(model);
+    record.models[hash] ??= copy(model);
+    return hash;
+  }
+
+  /** Changes any of name, notes and exampleOf, and the assessment (which then needs its model). */
+  function update(id, { name, notes, assessment, model, exampleOf }) {
+    return mutate((state) => {
+      const plant = find(state, id);
+      if (!plant) return { error: MESSAGES.notFound };
+      const error =
+        (name === undefined ? null : nameProblem(name, others(state, id))) ??
+        (notes === undefined ? null : notesProblem(notes));
+      if (error) return { error };
+      if (name !== undefined) plant.name = name.trim();
+      if (notes !== undefined) plant.notes = notes;
+      if (exampleOf !== undefined) plant.exampleOf = exampleOf;
+      if (assessment) {
+        plant.priorities = copy(assessment.priorities);
+        plant.scores = copy(assessment.scores);
+        plant.modelHash = addModel(state.record, model);
+      }
+      plant.updatedAt = now();
+      return { plant };
+    });
+  }
+
+  return {
+    /** { status, message, plants, hidden, notice }. notice reports data set aside, once. */
+    read() {
+      const { status, message, plants, hidden } = load();
+      const notice = pendingNotice;
+      pendingNotice = null;
+      return { status, message, plants: copy(plants), hidden, notice };
+    },
+
+    /** Saves a new plant. assessment is keyedAssessment() output, scored under model. */
+    create({ name, notes = "", assessment, model, exampleOf = null }) {
+      return mutate((state) => {
+        const error = nameProblem(name, state.plants) ?? notesProblem(notes);
+        if (error) return { error };
+        const time = now();
+        const plant = {
+          id: newId(),
+          name: name.trim(),
+          notes,
+          createdAt: time,
+          updatedAt: time,
+          exampleOf,
+          modelHash: addModel(state.record, model),
+          priorities: copy(assessment.priorities),
+          scores: copy(assessment.scores),
+        };
+        state.record.plants.push(plant);
+        return { plant };
+      });
+    },
+
+    update,
+
+    rename(id, name) {
+      return update(id, { name });
+    },
+
+    /** Saves a copy, named "… (copy)", straight after the original. */
+    duplicate(id) {
+      return mutate((state) => {
+        const original = find(state, id);
+        if (!original) return { error: MESSAGES.notFound };
+        const time = now();
+        const plant = {
+          ...copy(original),
+          id: newId(),
+          name: copyName(original.name, state.plants),
+          createdAt: time,
+          updatedAt: time,
+        };
+        state.record.plants.splice(state.record.plants.indexOf(original) + 1, 0, plant);
+        return { plant };
+      });
+    },
+
+    remove(id) {
+      return mutate((state) => {
+        const plant = find(state, id);
+        if (!plant) return { error: MESSAGES.notFound };
+        state.record.plants.splice(state.record.plants.indexOf(plant), 1);
+        return { plant };
+      });
+    },
+  };
+}

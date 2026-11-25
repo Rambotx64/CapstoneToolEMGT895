@@ -22,7 +22,9 @@
       <button class="preset" data-preset="datapoor">Data-poor plant</button>
       <button class="preset" data-preset="ready">High-readiness plant</button>
       <button id="reset" style="margin-left:auto">Reset</button>
+      <a class="button" href="#saved">Saved plants</a>
     </div>
+    <p class="showing" id="showingTop"></p>
   </header>
 
   <div class="grid">
@@ -55,6 +57,50 @@
       </div>
     </div>
   </div>
+
+  <section class="saved" id="saved" aria-labelledby="savedTitle">
+    <h2 class="section-title" id="savedTitle">Saved plants</h2>
+    <p class="section-lede">Save an assessment, load it back later, and compare up to four plants side by side. Saved plants are kept in this browser only: clearing its site data deletes them.</p>
+    <div class="store-msg" id="storeMsg" role="status" hidden></div>
+
+    <div class="saved-grid">
+      <div class="card">
+        <h3>Save this assessment</h3>
+        <p class="showing" id="showingSave"></p>
+        <form id="saveForm" novalidate>
+          <div class="field">
+            <label for="plantName">Plant name</label>
+            <input id="plantName" type="text" autocomplete="off" aria-describedby="plantNameError">
+            <p class="field-error" id="plantNameError" hidden></p>
+          </div>
+          <div class="field">
+            <label for="plantNotes">Notes <span class="optional">(optional)</span></label>
+            <textarea id="plantNotes" rows="3"></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="primary" id="saveNew">Save as new plant</button>
+            <button type="button" id="saveChanges" hidden></button>
+          </div>
+        </form>
+        <p class="status" id="saveStatus" role="status"></p>
+        <p class="field-error" id="saveError" role="alert" hidden></p>
+      </div>
+
+      <div class="card">
+        <h3 id="listTitle" tabindex="-1">Your saved plants <span id="listCount"></span></h3>
+        <p class="hint" id="compareHint"></p>
+        <ul class="plant-list" id="plantList"></ul>
+        <p class="empty" id="plantsEmpty">No saved plants yet. Score a plant above, give it a name and save it.</p>
+        <p class="status" id="listStatus" role="status"></p>
+        <p class="field-error" id="listError" role="alert" hidden></p>
+      </div>
+    </div>
+
+    <div class="card compare">
+      <h3>Compare plants</h3>
+      <div id="compareBody"></div>
+    </div>
+  </section>
 
   <div class="note">
     <b>How it works.</b> Each dimension is the average of its criteria (scored 1–5, weak→strong), scaled to 0–100; the overall score is a priority-weighted average of the five dimensions — a weighted decision model. The verdict bands are Adopt &amp; Scale (80+), Pilot (60–79), Prepare (40–59), and Not Ready (&lt;40). Figures shown on load are an <b>example plant</b>, not real data.

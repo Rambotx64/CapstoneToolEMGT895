@@ -8,7 +8,8 @@ export const DEFAULT_MODEL = {
   // Priority weights used in the overall score.
   weights: { Low: 1, Med: 2, High: 3 },
 
-  // Each criterion's anchors describe a plant at scores 1, 3 and 5; 2 and 4 fall between them.
+  // Each criterion has a key that never changes, so saved plants keep their scores if it is
+  // renamed. Its anchors describe a plant at scores 1, 3 and 5; 2 and 4 fall between them.
   dimensions: [
     {
       key: "strategy",
@@ -17,6 +18,7 @@ export const DEFAULT_MODEL = {
       sub: "Does adopting AI inspection align with the plant's goals and priorities?",
       criteria: [
         {
+          key: "goals",
           name: "Alignment with operational & business goals",
           anchors: {
             1: "AI inspection is not tied to any plant or business goal; interest comes from the technology itself, a vendor, or outside pressure.",
@@ -25,6 +27,7 @@ export const DEFAULT_MODEL = {
           },
         },
         {
+          key: "priority",
           name: "Priority vs. competing initiatives",
           anchors: {
             1: "AI inspection is not on the plant's priority list; other projects claim the people, time, and line access it would need.",
@@ -33,6 +36,7 @@ export const DEFAULT_MODEL = {
           },
         },
         {
+          key: "problem",
           name: "Clarity of the problem AI would solve",
           anchors: {
             1: "The need is described only in general terms, such as “improve quality”; no product, defect, or inspection step has been named.",
@@ -49,6 +53,7 @@ export const DEFAULT_MODEL = {
       sub: "Is the investment justified, funded, and understood?",
       criteria: [
         {
+          key: "roi",
           name: "Strength of the ROI / payback case",
           anchors: {
             1: "No payback estimate exists, or benefits are claimed without figures from the plant.",
@@ -57,6 +62,7 @@ export const DEFAULT_MODEL = {
           },
         },
         {
+          key: "budget",
           name: "Budget & capital-approval path",
           anchors: {
             1: "No budget has been identified, and the approval steps and approvers are unknown.",
@@ -65,6 +71,7 @@ export const DEFAULT_MODEL = {
           },
         },
         {
+          key: "tco",
           name: "Total-cost-of-ownership clarity",
           anchors: {
             1: "Only the purchase price has been considered; integration, support, and upkeep costs are unknown.",
@@ -81,6 +88,7 @@ export const DEFAULT_MODEL = {
       sub: "Can the organization actually support and sustain it?",
       criteria: [
         {
+          key: "data",
           name: "Data availability & quality",
           anchors: {
             1: "Inspection results are on paper, scattered, or not kept, and defects are recorded differently from shift to shift.",
@@ -89,6 +97,7 @@ export const DEFAULT_MODEL = {
           },
         },
         {
+          key: "skills",
           name: "Technical skills / talent to support it",
           anchors: {
             1: "No one on site could support the system; every problem would wait on the vendor or corporate staff.",
@@ -97,6 +106,7 @@ export const DEFAULT_MODEL = {
           },
         },
         {
+          key: "infrastructure",
           name: "Process & infrastructure maturity",
           anchors: {
             1: "The inspection process is undocumented and varies by shift; network, power, or space at the line would need major work.",
@@ -113,6 +123,7 @@ export const DEFAULT_MODEL = {
       sub: "Are the people ready, and is the change led?",
       criteria: [
         {
+          key: "acceptance",
           name: "Workforce acceptance (low resistance)",
           anchors: {
             1: "Inspectors and operators expect AI to replace them, and many openly oppose it.",
@@ -121,6 +132,7 @@ export const DEFAULT_MODEL = {
           },
         },
         {
+          key: "change",
           name: "Change-management & training plan",
           anchors: {
             1: "There is no plan for training or for how inspection roles, procedures, and staffing will change.",
@@ -129,6 +141,7 @@ export const DEFAULT_MODEL = {
           },
         },
         {
+          key: "sponsorship",
           name: "Leadership sponsorship",
           anchors: {
             1: "No leader has taken ownership; support is limited to general interest.",
@@ -145,6 +158,7 @@ export const DEFAULT_MODEL = {
       sub: "Are reliability, accountability, and ethics handled?",
       criteria: [
         {
+          key: "accountability",
           name: "Reliability & accountability for AI decisions",
           anchors: {
             1: "No one has defined how accurate the system must be or who answers for a wrong accept or reject decision.",
@@ -153,6 +167,7 @@ export const DEFAULT_MODEL = {
           },
         },
         {
+          key: "security",
           name: "Data security & compliance",
           anchors: {
             1: "No one has reviewed where inspection data would be stored, who could see it, or which customer and regulatory rules apply.",
@@ -161,6 +176,7 @@ export const DEFAULT_MODEL = {
           },
         },
         {
+          key: "ethics",
           name: "Ethics & quality-liability handling",
           anchors: {
             1: "Effects on workers and liability for a defect the system misses have not been discussed.",
