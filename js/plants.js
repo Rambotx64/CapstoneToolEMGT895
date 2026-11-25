@@ -8,7 +8,7 @@ const isObject = (value) => typeof value === "object" && value !== null && !Arra
 const isText = (value) => typeof value === "string";
 
 /** JSON with object keys sorted, so the same model always gives the same text. */
-function canonicalJson(value) {
+export function canonicalJson(value) {
   if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
   if (isObject(value)) {
     const entries = Object.keys(value)
@@ -102,7 +102,7 @@ export function isStoredPlant(value) {
   );
 }
 
-const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+export const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 /** Why name can't be used for a plant, or null. otherPlants excludes the plant being renamed. */
 export function nameProblem(name, otherPlants) {
@@ -122,8 +122,13 @@ export function notesProblem(notes) {
 
 /** "Name (copy)", then "Name (copy 2)" and so on: the first not already taken, within NAME_MAX. */
 export function copyName(name, plants) {
+  return suffixedName(name, plants, "copy");
+}
+
+/** "Name (word)", then "Name (word 2)" and so on: the first not already taken, within NAME_MAX. */
+export function suffixedName(name, plants, word) {
   for (let n = 1; ; n++) {
-    const suffix = n === 1 ? " (copy)" : ` (copy ${n})`;
+    const suffix = n === 1 ? ` (${word})` : ` (${word} ${n})`;
     const candidate = name.trim().slice(0, NAME_MAX - suffix.length).trimEnd() + suffix;
     if (!plants.some((plant) => sameName(plant.name, candidate))) return candidate;
   }

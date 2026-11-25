@@ -233,4 +233,63 @@ button.primary:disabled:hover{background:var(--brand)}
 .dialog .field-error{margin:6px 0 0;color:var(--stop)}
 .dialog-actions{justify-content:flex-end}
 
+/* export and import */
+.transfer{margin-top:16px}
+.transfer-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 28px;align-items:start}
+@media(max-width:900px){.transfer-grid{grid-template-columns:minmax(0,1fr)}}
+.transfer h4{margin:0 0 6px;font-size:15px;font-weight:600}
+.transfer .hint{margin:0 0 10px}
+.field select{display:block;width:100%;font-size:14px;font-weight:500;border-color:var(--field-line);border-radius:7px;padding:6px 8px}
+.dialog-list{margin:-6px 0 16px;padding-left:20px;font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.dialog-list li+li{margin-top:4px}
+
+/* printed report: hidden on screen, and the only thing printed. Black on white throughout, with
+   borders rather than fills, so it reads in black and white and without background graphics. */
+.report{display:none}
+@page{size:letter;margin:.55in .6in}
+@media print{
+  :root{color-scheme:light}
+  html,body{background:#fff!important;color:#000}
+  body{font-size:10pt;line-height:1.4}
+  .wrap,dialog{display:none!important}
+  .report{display:block;color:#000;--brand:#000;--surface:#fff;--line2:#8c8c8c;--muted:#222;--ink:#000}
+  .report h1,.report h2{font-family:"Archivo",system-ui,sans-serif;color:#000;text-wrap:pretty}
+  .report-head{padding-bottom:8pt;border-bottom:1.5pt solid #000}
+  .report-eyebrow{margin:0;font:600 7.5pt "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
+  .report-title{margin:4pt 0 2pt;font-size:20pt;font-weight:800;letter-spacing:-.01em;line-height:1.15;overflow-wrap:anywhere}
+  .report-status{margin:0}
+  .report-meta{display:flex;flex-wrap:wrap;gap:2pt 18pt;margin:6pt 0 0;font-size:9pt}
+  .report-meta div{display:flex;gap:4pt}
+  .report-meta dt{font-weight:600}
+  .report-meta dt::after{content:":"}
+  .report-meta dd{margin:0}
+  .report-notice{margin:10pt 0 0;padding:6pt 9pt;border:1.5pt solid #000;font-weight:600;overflow-wrap:anywhere}
+  .report-summary{display:grid;grid-template-columns:minmax(0,1fr) 2.75in;gap:20pt;align-items:start;margin-top:12pt;break-inside:avoid}
+  .report-result{display:flex;flex-wrap:wrap;gap:4pt 24pt;align-items:flex-end}
+  .report-label{display:block;margin-bottom:1pt;font:600 7.5pt "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase}
+  .report-findings p{margin:4pt 0 0}
+  .report-findings .report-result p{margin:0}
+  .report-overall-num{font:800 26pt/1 "Archivo",system-ui,sans-serif}
+  .report-verdict{display:inline-block;padding:2pt 9pt;border:1.5pt solid #000;border-radius:3pt;font:700 13pt/1.3 "Archivo",system-ui,sans-serif}
+  .report-findings h2{margin:12pt 0 0;font-size:11.5pt;font-weight:700}
+  .report-radar{margin:0}
+  .report-radar figcaption{margin-top:2pt;font-size:8pt}
+  .report-table{width:100%;margin-top:14pt;border-collapse:collapse;font-size:9.5pt}
+  .report-table caption{padding-bottom:4pt;text-align:left;font-weight:600;font-size:10pt}
+  .report-table th,.report-table td{padding:2.5pt 6pt;text-align:left;vertical-align:top;border-bottom:.5pt solid #999}
+  .report-table thead{display:table-header-group}
+  .report-table thead th{border-bottom:1.5pt solid #000;font-size:8pt;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+  .report-table tbody{break-inside:avoid}
+  .report-dimension th,.report-dimension td{padding-top:5pt;font-weight:700;border-top:1pt solid #000}
+  .report-criterion th{padding-left:16pt;font-weight:400}
+  .report-table .report-num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .report-total th,.report-total td{font-weight:700;border-top:1.5pt solid #000;border-bottom:1.5pt solid #000}
+  .report-tag{display:inline-block;margin-left:4pt;padding:0 4pt;border:1pt solid #000;border-radius:2pt;font-size:7.5pt;font-weight:600;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+  .report-notes,.report-method{margin-top:12pt}
+  .report-method{break-inside:avoid}
+  .report-notes h2,.report-method h2{margin:0 0 3pt;font-size:11pt;break-after:avoid}
+  .report-notes p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+  .report-method p{margin:0 0 4pt;font-size:9pt}
+}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}

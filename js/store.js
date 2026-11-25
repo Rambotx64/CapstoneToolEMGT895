@@ -11,7 +11,8 @@
 // unchanged, or is null. models holds one copy of each model a plant was scored under. Results
 // (overall, verdict, build vs. buy) are never stored; they are recomputed from the scores.
 
-import { copyName, isStoredPlant, modelHash, nameProblem, notesProblem } from "./plants.js";
+import { planImport } from "./backup.js";
+import { canonicalJson, copyName, isStoredPlant, modelHash, nameProblem, notesProblem } from "./plants.js";
 
 // Projects on one GitHub Pages account share an origin, and so a localStorage: hence the prefix.
 export const STORAGE_KEY = "emgt895-scorecard:plants";
@@ -29,6 +30,9 @@ export const MESSAGES = {
   full: "Couldn't save: this browser's storage for the site is full. Nothing already saved was lost. Delete a saved plant you no longer need, then try again.",
   writeFailed: "Couldn't save: the browser refused to store the change. Nothing already saved was lost.",
   notFound: "That saved plant no longer exists. It may have been deleted in another tab.",
+  modelMissing: "A saved plant can't be exported: the scoring model it was saved under is missing from this browser's storage.",
+  modelClash:
+    "The file can't be imported: one of its scoring models has the same version code as a different model already saved here.",
 };
 
 export function hiddenMessage(count) {
@@ -228,6 +232,54 @@ export function createStore(storage, { now = () => new Date().toISOString(), new
         state.record.plants.splice(state.record.plants.indexOf(original) + 1, 0, plant);
         return { plant };
       });
+    },
+
+    /**
+     * The plants with these ids (all plants if ids is null), in stored order, with the models they
+     * were scored under: { ok: true, plants, models } or { ok: false, message }.
+     */
+    exportData(ids = null) {
+      const state = load();
+      if (state.status !== "ok") return { ok: false, message: state.message };
+      const plants = ids ? state.plants.filter((plant) => ids.includes(plant.id)) : state.plants;
+      if (ids && plants.length !== new Set(ids).size) return { ok: false, message: MESSAGES.notFound };
+      const models = {};
+      for (const plant of plants) {
+        const model = Object.hasOwn(state.record.models, plant.modelHash) ? state.record.models[plant.modelHash] : null;
+        if (!isObject(model)) return { ok: false, message: MESSAGES.modelMissing };
+        models[plant.modelHash] = model;
+      }
+      return { ok: true, plants: copy(plants), models: copy(models) };
+    },
+
+    /**
+     * Adds plants read by parseBackup(), with the models they use, as planImport() says: nothing
+     * saved is changed, plants already saved are skipped, and taken names get "(imported)".
+     * One write, so either every plant is added or none is. Returns { ok: true, added, skipped }
+     * (as planImport(), with the new ids) or { ok: false, message }.
+     */
+    importPlants(plants, models) {
+      const state = load();
+      if (state.status !== "ok") return { ok: false, message: state.message };
+      for (const plant of plants) {
+        const hash = plant.modelHash;
+        if (Object.hasOwn(state.record.models, hash) && canonicalJson(state.record.models[hash]) !== canonicalJson(models[hash])) {
+          return { ok: false, message: MESSAGES.modelClash };
+        }
+      }
+      const plan = planImport(state.plants, plants);
+      const added = plan.added.map(({ plant, renamedFrom }) => {
+        const { name, notes, createdAt, updatedAt, exampleOf, modelHash: hash, priorities, scores } = plant;
+        const stored = { id: newId(), name, notes, createdAt, updatedAt, exampleOf, modelHash: hash, priorities, scores };
+        state.record.plants.push(copy(stored));
+        state.record.models[hash] ??= copy(models[hash]);
+        return { plant: stored, renamedFrom };
+      });
+      if (added.length) {
+        const failure = save(state.record);
+        if (failure) return { ok: false, message: failure };
+      }
+      return { ok: true, added: copy(added), skipped: copy(plan.skipped) };
     },
 
     remove(id) {

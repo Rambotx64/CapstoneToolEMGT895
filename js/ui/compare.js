@@ -1,13 +1,11 @@
 // Side-by-side comparison of 2 to 4 saved plants: an overlaid radar and a table of results.
 
+import { callLabel } from "../report.js";
 import { el, svgEl } from "./dom.js";
 import { SERIES_STYLES, createComparisonRadar, seriesSwatch } from "./radar.js";
 
 export const COMPARE_MIN = 2;
 export const COMPARE_MAX = SERIES_STYLES.length;
-
-/** The call itself, without the explanation after the dash: "Lean buy", "Prepare, then buy". */
-const shortCall = (text) => text.split(" — ")[0];
 
 const exampleTag = () => el("span", { class: "tag" }, "Example plant");
 
@@ -108,7 +106,7 @@ export function createComparison(container, model) {
         ),
         row(
           "Build vs. buy",
-          entries.map(({ result }) => el("td", {}, shortCall(result.buildVsBuy.text))),
+          entries.map(({ result }) => el("td", {}, callLabel(result.buildVsBuy.text))),
         ),
         row(
           "Biggest gap",

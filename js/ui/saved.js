@@ -21,9 +21,11 @@ const quoted = (name) => `“${name}”`;
 /**
  * Wires up the Saved plants section in index.html. inputs is the form (read/write), exampleName(key)
  * gives an example plant's display name, and onLoad runs after a saved plant is written to the form.
- * Returns showExample(key) and formEdited(), which tell it what the form shows, and refresh().
+ * onChange runs whenever the saved plants or what the scorecard shows may have changed.
+ * Returns showExample(key) and formEdited(), which tell it what the form shows, refresh(), and
+ * current() and plants(), which report what it knows.
  */
-export function createSavedPlants({ model, store, inputs, exampleName, onLoad }) {
+export function createSavedPlants({ model, store, inputs, exampleName, onLoad, onChange = () => {} }) {
   const byId = (id) => document.getElementById(id);
   const showingLines = [byId("showingTop"), byId("showingSave")];
   const storeMessage = byId("storeMsg");
@@ -106,6 +108,7 @@ export function createSavedPlants({ model, store, inputs, exampleName, onLoad })
     }
     saveChanges.hidden = !loaded;
     if (loaded) saveChanges.textContent = `Save changes to ${quoted(loaded.name)}`;
+    onChange();
   }
 
   function plantItem({ plant, result }) {
@@ -415,5 +418,24 @@ export function createSavedPlants({ model, store, inputs, exampleName, onLoad })
       drawShowing();
     },
     refresh,
+    /**
+     * What the scorecard shows: plant is the saved plant loaded into it (or null), example the example
+     * plant's key (or null), and edited whether scores or priorities changed since. typedName and notes
+     * are what the save form holds now.
+     */
+    current() {
+      const loaded = loadedId ? findEntry(loadedId)?.plant : null;
+      return {
+        plant: loaded ? { name: loaded.name, updatedAt: loaded.updatedAt, exampleOf: loaded.exampleOf } : null,
+        example,
+        edited,
+        typedName: nameInput.value.trim(),
+        notes: notesInput.value,
+      };
+    },
+    /** The saved plants that could be read, in stored order. */
+    plants() {
+      return entries.map((entry) => entry.plant);
+    },
   };
 }

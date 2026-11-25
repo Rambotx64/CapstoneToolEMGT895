@@ -23,6 +23,7 @@
       <button class="preset" data-preset="ready">High-readiness plant</button>
       <button id="reset" style="margin-left:auto">Reset</button>
       <a class="button" href="#saved">Saved plants</a>
+      <button type="button" data-print>Print report</button>
     </div>
     <p class="showing" id="showingTop"></p>
   </header>
@@ -60,7 +61,7 @@
 
   <section class="saved" id="saved" aria-labelledby="savedTitle">
     <h2 class="section-title" id="savedTitle">Saved plants</h2>
-    <p class="section-lede">Save an assessment, load it back later, and compare up to four plants side by side. Saved plants are kept in this browser only: clearing its site data deletes them.</p>
+    <p class="section-lede">Save an assessment, load it back later, and compare up to four plants side by side. Saved plants are kept in this browser only: clearing its site data deletes them, so download a JSON backup of any you want to keep.</p>
     <div class="store-msg" id="storeMsg" role="status" hidden></div>
 
     <div class="saved-grid">
@@ -100,6 +101,37 @@
       <h3>Compare plants</h3>
       <div id="compareBody"></div>
     </div>
+
+    <div class="card transfer" id="transfer">
+      <h3>Export and import</h3>
+      <div class="transfer-grid">
+        <div>
+          <h4>Report</h4>
+          <p class="hint">Print the scorecard as it stands as a one-to-two-page report, or save it as a PDF from the print dialog.</p>
+          <button type="button" data-print>Print report</button>
+        </div>
+        <div>
+          <h4>Download saved plants</h4>
+          <p class="hint">CSV opens in Excel or another spreadsheet. JSON is a backup this tool can import again, here or in another browser.</p>
+          <div class="field">
+            <label for="exportWhich">Plants to download</label>
+            <select id="exportWhich"></select>
+          </div>
+          <div class="form-actions">
+            <button type="button" id="exportCsv">Download CSV</button>
+            <button type="button" id="exportJson">Download JSON</button>
+          </div>
+        </div>
+        <div>
+          <h4>Import plants</h4>
+          <p class="hint">Add the plants from a JSON file downloaded from this tool. Plants already saved are never changed: a plant that is already here, with the same scores and notes, is skipped, and one whose name is in use is saved under a new name.</p>
+          <button type="button" id="importJson">Import from JSON…</button>
+          <input type="file" id="importFile" accept=".json,application/json" hidden>
+        </div>
+      </div>
+      <p class="status" id="transferStatus" role="status"></p>
+      <p class="field-error" id="transferError" role="alert" hidden></p>
+    </div>
   </section>
 
   <div class="note">
@@ -107,5 +139,7 @@
     <div class="courses">Grounded in EMGT 750 (Engineering Management) · 852 (Technical Leadership) · 806 (Financial Aspects of Technology) · 810 (Quantitative Decision Making) · 821 (Strategic Management of Technology) · 846 (Systems Engineering) · PFS 802 (Managing Teams &amp; Leading People)</div>
   </div>
 </div>
+
+<section class="report" id="report" aria-label="Printable report"></section>
 </body>
 </html>

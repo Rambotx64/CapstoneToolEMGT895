@@ -39,14 +39,15 @@ function buttons(confirmLabel, confirmClass) {
 
 /**
  * Asks to confirm an action that loses something, such as a plant or unsaved changes. title and
- * message are arrays of strings and nodes, set as text. Focus starts on Cancel, so pressing Enter
- * straight away loses nothing. danger styles the confirm button for an action that can't be undone.
+ * message are arrays of strings and nodes, set as text; details, if given, are nodes shown after the
+ * message, such as a list. Focus starts on Cancel, so pressing Enter straight away loses nothing.
+ * danger styles the confirm button for an action that can't be undone.
  * Resolves true if confirmed, false if cancelled.
  */
-export async function confirmAction({ title, message, confirmLabel, danger = false }) {
+export async function confirmAction({ title, message, details = [], confirmLabel, danger = false }) {
   const { cancel, row } = buttons(confirmLabel, danger ? "danger" : "primary");
   const result = await open(
-    [el("h2", { id: "dialogTitle" }, ...title), el("p", {}, ...message), row],
+    [el("h2", { id: "dialogTitle" }, ...title), el("p", {}, ...message), ...details, row],
     { onSubmit: () => true, initialFocus: cancel },
   );
   return result === true;
