@@ -75,6 +75,29 @@ describe("example plant baselines", () => {
   });
 });
 
+describe("criterion guidance", () => {
+  for (const dimension of DEFAULT_MODEL.dimensions) {
+    for (const { name, anchors } of dimension.criteria) {
+      test(`${dimension.name}: ${name} has anchors for 1, 3 and 5`, () => {
+        assert.ok(name.trim().length > 0);
+        assert.deepEqual(Object.keys(anchors), ["1", "3", "5"]);
+        for (const [score, text] of Object.entries(anchors)) {
+          assert.equal(typeof text, "string", `score ${score}`);
+          assert.ok(text.trim().length > 0, `score ${score} is empty`);
+        }
+      });
+    }
+  }
+
+  test("no anchor is repeated", () => {
+    const all = DEFAULT_MODEL.dimensions.flatMap((d) =>
+      d.criteria.flatMap(({ anchors }) => Object.values(anchors)),
+    );
+    assert.equal(all.length, 45);
+    assert.equal(new Set(all).size, all.length);
+  });
+});
+
 describe("dimensionScore", () => {
   test("scales a 1–5 mean onto 0–100", () => {
     assert.equal(dimensionScore([1, 1, 1], scale), 0);

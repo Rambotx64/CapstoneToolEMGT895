@@ -66,6 +66,29 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;heigh
 input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--brand);border:2px solid var(--surface);cursor:pointer}
 input[type=range]:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
 
+/* scoring guidance */
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.anchors{margin:0;display:grid;gap:8px}
+.anchors div{display:grid;grid-template-columns:20px 1fr;gap:9px}
+.anchors dt{position:relative;width:20px;height:20px;border-radius:6px;background:var(--navy);color:var(--on-fill);display:grid;place-items:center;font-family:"Archivo",system-ui,sans-serif;font-weight:700;font-size:12px;line-height:1}
+.anchors dd{margin:0;font-size:13px;line-height:20px}
+.howto{margin:0 0 10px}
+.howto summary{width:fit-content;margin-left:auto;padding:3px 0;font-size:13px;font-weight:600;color:var(--brand);cursor:pointer;border-radius:4px}
+.howto summary:hover{text-decoration:underline}
+.howto summary:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.howto-body{margin:6px 0 4px;padding:14px 16px;background:var(--surface2);border:1px solid var(--line);border-radius:10px}
+.howto-body p{margin:0;font-size:13px;color:var(--muted)}
+.howto-body h4{margin:16px 0 8px;font-size:14px;font-weight:600}
+/* Over the criterion names only, so it never covers a slider, a score, a priority menu or a
+   "How to score" button, which are all to its right. */
+.crit{position:relative}
+.guide{position:absolute;z-index:1;left:0;right:calc(150px + 34px + 2*12px);padding:13px 14px;background:var(--surface);border:1px solid var(--line2);border-radius:10px;box-shadow:var(--shadow)}
+.guide[data-side="above"]{bottom:100%}
+.guide[data-side="below"]{top:100%}
+.crit:hover .guide{z-index:2}
+/* Too narrow for that: the name column would be a few words wide. */
+@media(max-width:640px){.guide{right:0}.howto summary{margin-left:0}}
+
 /* results */
 .results{position:sticky;top:16px;display:flex;flex-direction:column;gap:16px}
 @media(max-width:900px){.results{position:static}}

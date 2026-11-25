@@ -1,6 +1,7 @@
 // The scoring form: one card per dimension, with a priority menu and a slider per criterion.
 
 import { el } from "./dom.js";
+import { addGuide, howToScorePanel } from "./guidance.js";
 
 const STARTING_SCORE = 3;
 
@@ -33,10 +34,11 @@ export function createInputs(container, model, onEdit) {
         el("div", { class: "wt" }, el("label", { for: selectId }, "Priority"), select),
       ),
       el("p", { class: "dim-sub" }, dimension.sub),
+      howToScorePanel(dimension),
     );
 
     criteria.push(
-      dimension.criteria.map((name) => {
+      dimension.criteria.map(({ name, anchors }, c) => {
         const slider = el("input", {
           type: "range",
           min: model.scale.min,
@@ -50,7 +52,10 @@ export function createInputs(container, model, onEdit) {
           readout.textContent = slider.value;
           onEdit();
         });
-        card.append(el("div", { class: "crit" }, el("span", { class: "cname" }, name), slider, readout));
+        const label = el("span", { class: "cname" }, name);
+        const row = el("div", { class: "crit" }, label, slider, readout);
+        addGuide({ row, name: label, slider, anchors, id: `guide-${dimension.key}-${c}` });
+        card.append(row);
         return { slider, readout };
       }),
     );
