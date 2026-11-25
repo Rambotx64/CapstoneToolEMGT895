@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Adoption Readiness Scorecard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/app.css">
+  <script type="module" src="js/ui/app.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">EMGT 895 Capstone · Decision-Support Tool</div>
+    <h1>AI Adoption Readiness Scorecard</h1>
+    <p class="lede">A manager's instrument for deciding whether, when, and how to adopt AI in manufacturing quality control. Score a plant across five management dimensions; the tool returns a readiness verdict and a build-vs-buy call.</p>
+    <div class="controls">
+      <span class="lbl">Example plants:</span>
+      <button class="preset" data-preset="balanced">Balanced mid-size</button>
+      <button class="preset" data-preset="datapoor">Data-poor plant</button>
+      <button class="preset" data-preset="ready">High-readiness plant</button>
+      <button id="reset" style="margin-left:auto">Reset</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="inputs" id="inputs"></div>
+
+    <div class="results">
+      <div class="card">
+        <h2>Readiness verdict</h2>
+        <div class="gaugewrap">
+          <div class="gauge">
+            <svg viewBox="0 0 120 120" width="132" height="132" aria-hidden="true">
+              <circle cx="60" cy="60" r="52" fill="none" stroke="var(--inset)" stroke-width="12"></circle>
+              <circle id="gaugeArc" cx="60" cy="60" r="52" fill="none" stroke="var(--brand)" stroke-width="12" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="326.7" stroke-dashoffset="326.7"></circle>
+            </svg>
+            <div class="num"><b id="overallNum" class="mono">0</b><span>/ 100</span></div>
+          </div>
+          <div class="verdict">
+            <span class="pill" id="verdictPill">—</span>
+            <p id="verdictText"></p>
+          </div>
+        </div>
+        <div class="bvb"><b>Build vs. buy</b><span id="bvbText"></span></div>
+        <div class="gap"><b>Biggest gap to close</b><span id="gapText"></span></div>
+      </div>
+
+      <div class="card">
+        <h2>Readiness by dimension</h2>
+        <svg class="radar" id="radar" viewBox="0 0 348 300" role="img" aria-label="Radar chart of readiness across the five management dimensions"></svg>
+        <div class="bars" id="bars"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>How it works.</b> Each dimension is the average of its criteria (scored 1–5, weak→strong), scaled to 0–100; the overall score is a priority-weighted average of the five dimensions — a weighted decision model. The verdict bands are Adopt &amp; Scale (80+), Pilot (60–79), Prepare (40–59), and Not Ready (&lt;40). Figures shown on load are an <b>example plant</b>, not real data.
+    <div class="courses">Grounded in EMGT 750 (Engineering Management) · 852 (Technical Leadership) · 806 (Financial Aspects of Technology) · 810 (Quantitative Decision Making) · 821 (Strategic Management of Technology) · 846 (Systems Engineering) · PFS 802 (Managing Teams &amp; Leading People)</div>
+  </div>
+</div>
+</body>
+</html>

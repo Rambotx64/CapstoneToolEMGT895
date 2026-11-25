@@ -1,0 +1,17 @@
+# Dependencies and logs
+node_modules/
+*.log
+
+# Local tooling
+.claude/
+
+# Planning notes, kept in Drive rather than in the public repo
+KICKOFF_PROMPT.md
+SESSION_PLAN.md
+
+# Google Drive and OS files
+desktop.ini
+Thumbs.db
+.DS_Store
+.tmp.driveupload/
+.tmp.drivedownload/

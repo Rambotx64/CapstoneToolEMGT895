@@ -1,0 +1,301 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>AI Adoption Readiness Scorecard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  :root{
+    --ground:#EFF2F8; --surface:#FFFFFF; --surface2:#F3F6FB; --inset:#E9EEF6;
+    --ink:#1A2138; --muted:#5B6480; --faint:#8A93AE; --line:#D6DEEA; --line2:#C4CEDE;
+    --navy:#1E2761; --brand:#3457C4; --brand-soft:#D9E1F7;
+    --go:#2E7D57; --pilot:#2C7E93; --prep:#B67F26; --stop:#B4462F;
+    --shadow:0 1px 2px rgba(26,33,56,.05), 0 10px 26px rgba(26,33,56,.07);
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0D1220; --surface:#151C2E; --surface2:#1B2438; --inset:#212C46;
+      --ink:#E9EDF7; --muted:#9AA5C2; --faint:#6C7797; --line:#2A3450; --line2:#374466;
+      --navy:#8EA0E6; --brand:#7E9BF0; --brand-soft:#26314F;
+      --go:#4FB585; --pilot:#54B6CE; --prep:#E0AE5A; --stop:#E07C63;
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 12px 30px rgba(0,0,0,.4);
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0D1220; --surface:#151C2E; --surface2:#1B2438; --inset:#212C46;
+    --ink:#E9EDF7; --muted:#9AA5C2; --faint:#6C7797; --line:#2A3450; --line2:#374466;
+    --navy:#8EA0E6; --brand:#7E9BF0; --brand-soft:#26314F;
+    --go:#4FB585; --pilot:#54B6CE; --prep:#E0AE5A; --stop:#E07C63;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 12px 30px rgba(0,0,0,.4);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+  h1,h2,h3{font-family:"Archivo",system-ui,sans-serif;margin:0;text-wrap:balance}
+  .wrap{max-width:1180px;margin:0 auto;padding:clamp(18px,3vw,40px) clamp(14px,3vw,34px) 60px}
+
+  header .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--brand);font-weight:600}
+  header h1{font-size:clamp(26px,4.6vw,42px);font-weight:800;letter-spacing:-.02em;margin:8px 0 6px}
+  header p.lede{margin:0;max-width:64ch;color:var(--muted);font-size:clamp(15px,1.8vw,17px)}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:20px}
+  .controls .lbl{font-size:12px;color:var(--faint);font-family:"IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-right:2px}
+  button{font-family:"IBM Plex Sans",sans-serif;font-size:13.5px;font-weight:600;cursor:pointer;border-radius:7px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);padding:7px 13px;transition:background .15s,border-color .15s}
+  button:hover{background:var(--inset)}
+  button.preset[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+  :root[data-theme="dark"] button.preset[aria-pressed="true"], :root:not([data-theme="light"]) button.preset[aria-pressed="true"]{color:#0D1220}
+  button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+
+  .grid{display:grid;grid-template-columns:1fr 380px;gap:clamp(16px,2vw,26px);margin-top:26px;align-items:start}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+
+  .lens{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:18px 20px;margin-bottom:16px}
+  .lens-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .lens-num{width:30px;height:30px;flex:none;border-radius:8px;background:var(--navy);color:#fff;display:grid;place-items:center;font-family:"Archivo";font-weight:700;font-size:15px}
+  :root[data-theme="dark"] .lens-num, :root:not([data-theme="light"]) .lens-num{color:#0D1220}
+  .lens-head h3{font-size:18px;font-weight:700;letter-spacing:-.01em;flex:1}
+  .lens-sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+  .wt{display:flex;align-items:center;gap:6px}
+  .wt label{font-size:11px;color:var(--faint);font-family:"IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.06em}
+  select{font-family:"IBM Plex Sans",sans-serif;font-size:13px;font-weight:600;border:1px solid var(--line2);background:var(--surface2);color:var(--ink);border-radius:6px;padding:4px 6px}
+  select:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+
+  .crit{display:grid;grid-template-columns:1fr 150px 34px;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+  .crit:first-of-type{border-top:none}
+  .crit .cname{font-size:14px}
+  .crit .val{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:14px;text-align:right;color:var(--brand)}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:5px;background:var(--inset);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;background:var(--brand);border:2px solid var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.25);cursor:pointer}
+  input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--brand);border:2px solid var(--surface);cursor:pointer}
+  input[type=range]:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+
+  /* results */
+  .results{position:sticky;top:16px;display:flex;flex-direction:column;gap:16px}
+  @media(max-width:900px){.results{position:static}}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:20px}
+  .card h2{font-size:13px;font-family:"IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:600;margin-bottom:14px}
+  .gaugewrap{display:flex;align-items:center;gap:18px}
+  .gauge{position:relative;width:132px;height:132px;flex:none}
+  .gauge .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .gauge .num b{font-family:"Archivo";font-weight:800;font-size:34px;line-height:1}
+  .gauge .num span{font-size:10px;color:var(--faint);font-family:"IBM Plex Mono",monospace;letter-spacing:.1em;margin-top:2px}
+  .verdict{flex:1}
+  .pill{display:inline-block;font-family:"Archivo";font-weight:700;font-size:17px;padding:5px 14px;border-radius:999px;color:#fff;letter-spacing:-.01em}
+  :root[data-theme="dark"] .pill, :root:not([data-theme="light"]) .pill{color:#0D1220}
+  .verdict p{margin:10px 0 0;font-size:13.5px;color:var(--muted)}
+  .bvb{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:13.5px}
+  .bvb b{font-family:"IBM Plex Mono",monospace;text-transform:uppercase;font-size:11px;letter-spacing:.08em;color:var(--faint);display:block;margin-bottom:3px}
+  .gap b{font-family:"IBM Plex Mono",monospace;text-transform:uppercase;font-size:11px;letter-spacing:.08em;color:var(--faint);display:block;margin-bottom:3px}
+  .gap{margin-top:12px;font-size:13.5px}
+
+  .radar{width:100%;height:auto;display:block}
+  .radar text{font-family:"IBM Plex Sans",sans-serif;font-size:11px;fill:var(--muted)}
+  .bars{display:flex;flex-direction:column;gap:10px}
+  .bar{display:grid;grid-template-columns:96px 1fr 34px;align-items:center;gap:10px}
+  .bar .bl{font-size:12.5px;color:var(--ink)}
+  .track{height:8px;border-radius:5px;background:var(--inset);overflow:hidden}
+  .fill{height:100%;border-radius:5px;background:var(--brand);transition:width .3s}
+  .bar .bv{font-family:"IBM Plex Mono",monospace;font-size:12.5px;font-weight:600;text-align:right}
+
+  .note{margin-top:26px;color:var(--muted);font-size:13px;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+  .note b{color:var(--ink)}
+  .note .courses{margin-top:8px;font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--faint)}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">EMGT 895 Capstone · Decision-Support Tool</div>
+    <h1>AI Adoption Readiness Scorecard</h1>
+    <p class="lede">A manager's instrument for deciding whether, when, and how to adopt AI in manufacturing quality control. Score a plant across five management dimensions; the tool returns a readiness verdict and a build-vs-buy call.</p>
+    <div class="controls">
+      <span class="lbl">Example plants:</span>
+      <button class="preset" data-preset="balanced">Balanced mid-size</button>
+      <button class="preset" data-preset="datapoor">Data-poor plant</button>
+      <button class="preset" data-preset="ready">High-readiness plant</button>
+      <button id="reset" style="margin-left:auto">Reset</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="inputs" id="inputs"></div>
+
+    <div class="results">
+      <div class="card">
+        <h2>Readiness verdict</h2>
+        <div class="gaugewrap">
+          <div class="gauge">
+            <svg viewBox="0 0 120 120" width="132" height="132" aria-hidden="true">
+              <circle cx="60" cy="60" r="52" fill="none" stroke="var(--inset)" stroke-width="12"></circle>
+              <circle id="gaugeArc" cx="60" cy="60" r="52" fill="none" stroke="var(--brand)" stroke-width="12" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="326.7" stroke-dashoffset="326.7"></circle>
+            </svg>
+            <div class="num"><b id="overallNum" class="mono">0</b><span>/ 100</span></div>
+          </div>
+          <div class="verdict">
+            <span class="pill" id="verdictPill">—</span>
+            <p id="verdictText"></p>
+          </div>
+        </div>
+        <div class="bvb"><b>Build vs. buy</b><span id="bvbText"></span></div>
+        <div class="gap"><b>Biggest gap to close</b><span id="gapText"></span></div>
+      </div>
+
+      <div class="card">
+        <h2>Readiness by dimension</h2>
+        <svg class="radar" id="radar" viewBox="0 0 348 300" role="img" aria-label="Radar chart of readiness across the five management dimensions"></svg>
+        <div class="bars" id="bars"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>How it works.</b> Each dimension is the average of its criteria (scored 1–5, weak→strong), scaled to 0–100; the overall score is a priority-weighted average of the five dimensions — a weighted decision model. The verdict bands are Adopt &amp; Scale (80+), Pilot (60–79), Prepare (40–59), and Not Ready (&lt;40). Figures shown on load are an <b>example plant</b>, not real data.
+    <div class="courses">Grounded in EMGT 750 (Engineering Management) · 852 (Technical Leadership) · 806 (Financial Aspects of Technology) · 810 (Quantitative Decision Making) · 821 (Strategic Management of Technology) · 846 (Systems Engineering) · PFS 802 (Managing Teams &amp; Leading People)</div>
+  </div>
+</div>
+
+<script>
+const LENSES = [
+  { key:"strategy", name:"Strategic Fit", short:"Strategy",
+    sub:"Does adopting AI inspection align with the plant's goals and priorities?",
+    crit:["Alignment with operational & business goals","Priority vs. competing initiatives","Clarity of the problem AI would solve"] },
+  { key:"economic", name:"Economic Case", short:"Economics",
+    sub:"Is the investment justified, funded, and understood?",
+    crit:["Strength of the ROI / payback case","Budget & capital-approval path","Total-cost-of-ownership clarity"] },
+  { key:"readiness", name:"Organizational Readiness", short:"Readiness",
+    sub:"Can the organization actually support and sustain it?",
+    crit:["Data availability & quality","Technical skills / talent to support it","Process & infrastructure maturity"] },
+  { key:"workforce", name:"Workforce & Change", short:"Workforce",
+    sub:"Are the people ready, and is the change led?",
+    crit:["Workforce acceptance (low resistance)","Change-management & training plan","Leadership sponsorship"] },
+  { key:"risk", name:"Risk & Governance", short:"Risk",
+    sub:"Are reliability, accountability, and ethics handled?",
+    crit:["Reliability & accountability for AI decisions","Data security & compliance","Ethics & quality-liability handling"] },
+];
+const WEIGHTS = { Low:1, Med:2, High:3 };
+const PRESETS = {
+  balanced:{ vals:[4,4,5, 3,3,2, 2,2,3, 3,4,3, 3,2,3], wt:["High","Med","Med","Med","Med"] },
+  datapoor:{ vals:[4,3,4, 3,2,2, 1,2,1, 2,3,3, 2,2,2], wt:["High","Med","High","Med","High"] },
+  ready:{ vals:[5,4,5, 4,4,4, 4,5,4, 4,4,5, 4,4,4], wt:["High","High","Med","Med","High"] },
+};
+
+const inputsEl = document.getElementById("inputs");
+LENSES.forEach((L,li)=>{
+  const card=document.createElement("div"); card.className="lens";
+  const head=document.createElement("div"); head.className="lens-head";
+  head.innerHTML=`<div class="lens-num">${li+1}</div><h3>${L.name}</h3>
+    <div class="wt"><label for="wt-${L.key}">Priority</label>
+    <select id="wt-${L.key}" data-lens="${li}">
+      <option value="Low">Low</option><option value="Med">Med</option><option value="High">High</option>
+    </select></div>`;
+  card.appendChild(head);
+  const sub=document.createElement("p"); sub.className="lens-sub"; sub.textContent=L.sub; card.appendChild(sub);
+  L.crit.forEach((c,ci)=>{
+    const row=document.createElement("div"); row.className="crit";
+    row.innerHTML=`<span class="cname">${c}</span>
+      <input type="range" min="1" max="5" step="1" value="3" data-lens="${li}" data-crit="${ci}" aria-label="${c}">
+      <span class="val" id="v-${li}-${ci}">3</span>`;
+    card.appendChild(row);
+  });
+  inputsEl.appendChild(card);
+});
+
+const ranges=[...document.querySelectorAll('input[type=range]')];
+const weights=[...document.querySelectorAll('select')];
+ranges.forEach(r=>r.addEventListener("input",()=>{document.getElementById(`v-${r.dataset.lens}-${r.dataset.crit}`).textContent=r.value; clearPreset(); compute();}));
+weights.forEach(w=>w.addEventListener("change",()=>{clearPreset(); compute();}));
+
+function clearPreset(){document.querySelectorAll("button.preset").forEach(b=>b.setAttribute("aria-pressed","false"));}
+
+function lensScore(li){
+  const vs=ranges.filter(r=>+r.dataset.lens===li).map(r=>+r.value);
+  const m=vs.reduce((a,b)=>a+b,0)/vs.length;
+  return (m-1)/4*100; // 1..5 -> 0..100
+}
+function verdictFor(s){
+  if(s>=80) return {label:"Adopt & Scale",color:"var(--go)",text:"Strong readiness across the board — proceed toward a phased scale-up."};
+  if(s>=60) return {label:"Pilot",color:"var(--pilot)",text:"Ready enough to pilot on one contained line, then expand on evidence."};
+  if(s>=40) return {label:"Prepare",color:"var(--prep)",text:"Promising, but close the weak dimensions before committing capital."};
+  return {label:"Not Ready",color:"var(--stop)",text:"Foundational gaps make this the wrong time — build the base first."};
+}
+function bvb(overall, readiness){
+  if(overall<45) return "Not yet — the case and the foundation aren't there. Revisit after closing the gaps.";
+  if(readiness>=70 && overall>=60) return "Lean build / custom — you have the data and skills to own and adapt the solution.";
+  if(overall>=55) return "Lean buy — adopt a proven vendor system; you're ready to run it but not to build it.";
+  return "Prepare, then buy — pilot a vendor system on one line before any larger commitment.";
+}
+
+// radar geometry
+const RCX=160, RCY=148, RR=96, N=5;
+function pt(i,r){const a=-Math.PI/2 + i*2*Math.PI/N; return [RCX+Math.cos(a)*r, RCY+Math.sin(a)*r];}
+function buildRadarStatic(){
+  const svg=document.getElementById("radar"); let s="";
+  [25,50,75,100].forEach(g=>{
+    const pts=[...Array(N)].map((_,i)=>pt(i,RR*g/100).map(n=>n.toFixed(1)).join(",")).join(" ");
+    s+=`<polygon points="${pts}" fill="none" stroke="var(--line2)" stroke-width="1" ${g===100?'':'opacity="0.55"'}/>`;
+  });
+  for(let i=0;i<N;i++){const [x,y]=pt(i,RR); s+=`<line x1="${RCX}" y1="${RCY}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--line2)" stroke-width="1" opacity="0.55"/>`;}
+  // labels
+  for(let i=0;i<N;i++){
+    const [x,y]=pt(i,RR+20); let anchor="middle";
+    if(x>RCX+6)anchor="start"; else if(x<RCX-6)anchor="end";
+    let dy="0.35em"; if(y<RCY-6)dy="0"; else if(y>RCY+6)dy="0.7em";
+    s+=`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}" dy="${dy}">${LENSES[i].short}</text>`;
+  }
+  s+=`<polygon id="radarPoly" points="" fill="var(--brand)" fill-opacity="0.22" stroke="var(--brand)" stroke-width="2" stroke-linejoin="round"/>`;
+  s+=`<g id="radarDots"></g>`;
+  svg.innerHTML=s;
+}
+buildRadarStatic();
+
+const barsEl=document.getElementById("bars");
+LENSES.forEach((L,li)=>{
+  const b=document.createElement("div"); b.className="bar";
+  b.innerHTML=`<span class="bl">${L.short}</span><div class="track"><div class="fill" id="f-${li}" style="width:0%"></div></div><span class="bv mono" id="b-${li}">0</span>`;
+  barsEl.appendChild(b);
+});
+
+function compute(){
+  const scores=LENSES.map((_,li)=>lensScore(li));
+  const ws=weights.map(w=>WEIGHTS[w.value]);
+  const overall=Math.round(scores.reduce((a,s,i)=>a+s*ws[i],0)/ws.reduce((a,b)=>a+b,0));
+  // gauge
+  const C=2*Math.PI*52;
+  const arc=document.getElementById("gaugeArc");
+  arc.style.strokeDashoffset = (C*(1-overall/100)).toFixed(1);
+  document.getElementById("overallNum").textContent=overall;
+  const v=verdictFor(overall);
+  arc.setAttribute("stroke", v.color);
+  const pill=document.getElementById("verdictPill"); pill.textContent=v.label; pill.style.background=v.color;
+  document.getElementById("verdictText").textContent=v.text;
+  document.getElementById("bvbText").textContent=bvb(overall, scores[2]);
+  // gap
+  let minI=0; scores.forEach((s,i)=>{if(s<scores[minI])minI=i;});
+  document.getElementById("gapText").textContent=`${LENSES[minI].name} (${Math.round(scores[minI])}/100) — the dimension holding the decision back.`;
+  // radar
+  const poly=document.getElementById("radarPoly");
+  poly.setAttribute("points", scores.map((s,i)=>pt(i,RR*s/100).map(n=>n.toFixed(1)).join(",")).join(" "));
+  document.getElementById("radarDots").innerHTML=scores.map((s,i)=>{const [x,y]=pt(i,RR*s/100);return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.3" fill="var(--brand)" stroke="var(--surface)" stroke-width="1.5"/>`;}).join("");
+  // bars
+  scores.forEach((s,i)=>{document.getElementById(`f-${i}`).style.width=s+"%";document.getElementById(`b-${i}`).textContent=Math.round(s);});
+}
+
+function applyPreset(name){
+  const P=PRESETS[name]; if(!P)return;
+  ranges.forEach(r=>{const idx=(+r.dataset.lens)*3+(+r.dataset.crit); r.value=P.vals[idx]; document.getElementById(`v-${r.dataset.lens}-${r.dataset.crit}`).textContent=P.vals[idx];});
+  weights.forEach((w,i)=>w.value=P.wt[i]);
+  compute();
+}
+document.querySelectorAll("button.preset").forEach(b=>b.addEventListener("click",()=>{
+  clearPreset(); b.setAttribute("aria-pressed","true"); applyPreset(b.dataset.preset);
+}));
+document.getElementById("reset").addEventListener("click",()=>{
+  clearPreset(); document.querySelector('button.preset[data-preset="balanced"]').setAttribute("aria-pressed","true"); applyPreset("balanced");
+});
+
+// open in a realistic working state
+document.querySelector('button.preset[data-preset="balanced"]').setAttribute("aria-pressed","true");
+applyPreset("balanced");
+</script>
+
+</body></html>

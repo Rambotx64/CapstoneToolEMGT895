@@ -1,0 +1,215 @@
+import { test, describe } from "node:test";
+import assert from "node:assert/strict";
+
+import { DEFAULT_MODEL, PRESETS } from "../js/config.js";
+import {
+  assess,
+  biggestGapIndex,
+  buildVsBuy,
+  dimensionScore,
+  overallScore,
+  verdictFor,
+} from "../js/model.js";
+
+const scale = DEFAULT_MODEL.scale;
+const weights = DEFAULT_MODEL.weights;
+const verdictLabel = (overall) => verdictFor(overall, DEFAULT_MODEL.bands).label;
+const bvbKey = (overall, readiness) => buildVsBuy(overall, readiness, DEFAULT_MODEL.buildVsBuy).key;
+const everyDimensionAt = (score, priority = "Med") => ({
+  scores: DEFAULT_MODEL.dimensions.map((d) => d.criteria.map(() => score)),
+  priorities: DEFAULT_MODEL.dimensions.map(() => priority),
+});
+
+describe("legacy baselines (pinned from legacy/scorecard-v1.html)", () => {
+  const baselines = [
+    {
+      preset: "balanced",
+      overall: 55,
+      verdict: "Prepare",
+      dimensions: [83, 42, 33, 58, 42],
+      buildVsBuy: "buy",
+      gap: "Organizational Readiness",
+    },
+    {
+      preset: "datapoor",
+      overall: 35,
+      verdict: "Not Ready",
+      dimensions: [67, 33, 8, 42, 25],
+      buildVsBuy: "notYet",
+      gap: "Organizational Readiness",
+    },
+    {
+      preset: "ready",
+      overall: 81,
+      verdict: "Adopt & Scale",
+      dimensions: [92, 75, 83, 83, 75],
+      buildVsBuy: "build",
+      gap: "Economic Case",
+    },
+  ];
+
+  for (const expected of baselines) {
+    test(`${expected.preset} → ${expected.overall}, ${expected.verdict}`, () => {
+      const result = assess(DEFAULT_MODEL, PRESETS[expected.preset]);
+      assert.equal(result.overall, expected.overall);
+      assert.equal(result.verdict.label, expected.verdict);
+      assert.deepEqual(result.dimensionScores.map(Math.round), expected.dimensions);
+      assert.equal(result.buildVsBuy.key, expected.buildVsBuy);
+      assert.equal(DEFAULT_MODEL.dimensions[result.gapIndex].name, expected.gap);
+    });
+  }
+
+  test("every preset covers every criterion and priority", () => {
+    for (const [name, preset] of Object.entries(PRESETS)) {
+      assert.deepEqual(
+        preset.scores.map((s) => s.length),
+        DEFAULT_MODEL.dimensions.map((d) => d.criteria.length),
+        name,
+      );
+      assert.equal(preset.priorities.length, DEFAULT_MODEL.dimensions.length, name);
+      assert.ok(preset.priorities.every((p) => p in weights), name);
+    }
+  });
+});
+
+describe("dimensionScore", () => {
+  test("scales a 1–5 mean onto 0–100", () => {
+    assert.equal(dimensionScore([1, 1, 1], scale), 0);
+    assert.equal(dimensionScore([3, 3, 3], scale), 50);
+    assert.equal(dimensionScore([5, 5, 5], scale), 100);
+  });
+
+  test("uses the mean, so criterion order and count do not matter", () => {
+    assert.equal(dimensionScore([2, 4], scale), dimensionScore([4, 2], scale));
+    assert.equal(dimensionScore([2, 4], scale), dimensionScore([3], scale));
+  });
+});
+
+describe("overallScore", () => {
+  test("weights dimensions Low = 1, Med = 2, High = 3", () => {
+    assert.deepEqual(weights, { Low: 1, Med: 2, High: 3 });
+    assert.equal(overallScore([100, 0], ["High", "Low"], weights), 75);
+    assert.equal(overallScore([100, 0], ["Low", "High"], weights), 25);
+    assert.equal(overallScore([100, 0], ["Med", "Med"], weights), 50);
+  });
+
+  test("equal priorities give the same result at any level", () => {
+    const scores = [83, 42, 33, 58, 42];
+    const at = (p) => overallScore(scores, scores.map(() => p), weights);
+    assert.equal(at("Low"), at("Med"));
+    assert.equal(at("Med"), at("High"));
+  });
+
+  test("rounds to a whole number before any band is applied", () => {
+    assert.equal(overallScore([79.5], ["Med"], weights), 80);
+    assert.equal(overallScore([79.4], ["Med"], weights), 79);
+    assert.equal(verdictLabel(overallScore([79.5], ["Med"], weights)), "Adopt & Scale");
+  });
+});
+
+describe("verdict bands", () => {
+  const edges = [
+    [0, "Not Ready"],
+    [39, "Not Ready"],
+    [40, "Prepare"],
+    [59, "Prepare"],
+    [60, "Pilot"],
+    [79, "Pilot"],
+    [80, "Adopt & Scale"],
+    [100, "Adopt & Scale"],
+  ];
+  for (const [overall, label] of edges) {
+    test(`${overall} → ${label}`, () => assert.equal(verdictLabel(overall), label));
+  }
+});
+
+describe("build vs. buy", () => {
+  const cases = [
+    // Not yet: overall below 45, whatever the readiness score
+    [44, 0, "notYet"],
+    [44, 100, "notYet"],
+    // Prepare, then buy: 45–54
+    [45, 0, "prepareThenBuy"],
+    [45, 100, "prepareThenBuy"],
+    [54, 100, "prepareThenBuy"],
+    // Lean buy: 55 and up without enough readiness to build
+    [55, 0, "buy"],
+    [55, 100, "buy"],
+    [59, 100, "buy"],
+    [60, 69.9, "buy"],
+    [100, 69.9, "buy"],
+    // Lean build: overall 60+ and Organizational Readiness 70+
+    [60, 70, "build"],
+    [100, 100, "build"],
+  ];
+  for (const [overall, readiness, key] of cases) {
+    test(`overall ${overall}, readiness ${readiness} → ${key}`, () =>
+      assert.equal(bvbKey(overall, readiness), key));
+  }
+
+  test("every outcome has text", () => {
+    for (const [overall, readiness] of cases) {
+      const outcome = buildVsBuy(overall, readiness, DEFAULT_MODEL.buildVsBuy);
+      assert.ok(outcome.text.length > 0);
+    }
+  });
+
+  test("reads the Organizational Readiness dimension, not another one", () => {
+    const strong = everyDimensionAt(4);
+    assert.equal(assess(DEFAULT_MODEL, strong).buildVsBuy.key, "build");
+
+    const weakReadiness = structuredClone(strong);
+    weakReadiness.scores[2] = [3, 3, 3];
+    assert.equal(assess(DEFAULT_MODEL, weakReadiness).buildVsBuy.key, "buy");
+
+    const weakEconomics = structuredClone(strong);
+    weakEconomics.scores[1] = [3, 3, 3];
+    assert.equal(assess(DEFAULT_MODEL, weakEconomics).buildVsBuy.key, "build");
+  });
+});
+
+describe("biggest gap", () => {
+  test("is the lowest dimension score", () => {
+    assert.equal(biggestGapIndex([83, 42, 33, 58, 42]), 2);
+  });
+
+  test("compares unrounded scores", () => {
+    assert.equal(biggestGapIndex([33.4, 33.3]), 1);
+  });
+
+  test("goes to the first dimension listed on a tie", () => {
+    assert.equal(biggestGapIndex([92, 75, 83, 83, 75]), 1);
+  });
+
+  test("ignores priority weights (legacy rule, open question for Aaron)", () => {
+    const plant = everyDimensionAt(4, "High");
+    plant.scores[4] = [1, 1, 1];
+    plant.priorities[4] = "Low";
+    assert.equal(assess(DEFAULT_MODEL, plant).gapIndex, 4);
+  });
+});
+
+describe("assess", () => {
+  test("reaches both ends of the scale", () => {
+    assert.equal(assess(DEFAULT_MODEL, everyDimensionAt(1)).overall, 0);
+    assert.equal(assess(DEFAULT_MODEL, everyDimensionAt(5)).overall, 100);
+  });
+
+  test("does not modify its inputs", () => {
+    const model = structuredClone(DEFAULT_MODEL);
+    const plant = structuredClone(PRESETS.balanced);
+    assess(model, plant);
+    assert.deepEqual(model, DEFAULT_MODEL);
+    assert.deepEqual(plant, PRESETS.balanced);
+  });
+
+  test("takes its thresholds from the model it is given", () => {
+    const model = structuredClone(DEFAULT_MODEL);
+    model.bands.find((b) => b.label === "Pilot").min = 50;
+    model.buildVsBuy.thresholds.notYetBelow = 60;
+    const result = assess(model, PRESETS.balanced);
+    assert.equal(result.overall, 55);
+    assert.equal(result.verdict.label, "Pilot");
+    assert.equal(result.buildVsBuy.key, "notYet");
+  });
+});
