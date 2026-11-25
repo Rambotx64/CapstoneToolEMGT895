@@ -39,6 +39,7 @@ export function createResults(model) {
       gaugeArc.setAttribute("stroke", color);
       overallNum.textContent = overall;
       pill.textContent = verdict.label;
+      pill.dataset.tone = verdict.tone;
       pill.style.background = color;
       verdictText.textContent = verdict.text;
       bvbText.textContent = buildVsBuy.text;
