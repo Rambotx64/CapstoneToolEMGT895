@@ -3,7 +3,17 @@ import assert from "node:assert/strict";
 
 import { DEFAULT_MODEL, PRESETS } from "../js/config.js";
 import { keyedAssessment, modelHash } from "../js/plants.js";
-import { MESSAGES, SCHEMA, STORAGE_KEY, createStore } from "../js/store.js";
+import { draftFromModel, modelFromDraft } from "../js/settings.js";
+import {
+  MESSAGES,
+  MODEL_KEY,
+  MODEL_MESSAGES,
+  MODEL_SCHEMA,
+  SCHEMA,
+  STORAGE_KEY,
+  createModelStore,
+  createStore,
+} from "../js/store.js";
 
 /** A localStorage stand-in. Set failGet or failSet to an error to make that call throw it. */
 function fakeStorage(initial = {}) {
@@ -292,5 +302,192 @@ describe("when storage fails", () => {
     store.create(newPlant("B"));
     assert.deepEqual(stored(storage).plants[0], malformed);
     assert.equal(store.read().hidden, 1);
+  });
+});
+
+describe("model copies for the list and comparison", () => {
+  test("read() gives the model each plant was saved under", () => {
+    const storage = fakeStorage();
+    const store = storeOver(storage);
+    const edited = structuredClone(DEFAULT_MODEL);
+    edited.weights.High = 4;
+    store.create(newPlant("A"));
+    store.create(newPlant("B", { model: edited }));
+    const { models } = store.read();
+    assert.deepEqual(models, { [modelHash(DEFAULT_MODEL)]: DEFAULT_MODEL, [modelHash(edited)]: edited });
+    models[modelHash(edited)].weights.High = 9;
+    assert.equal(store.read().models[modelHash(edited)].weights.High, 4);
+  });
+
+  test("a plant whose model copy is missing gets none", () => {
+    const plant = storeOver(fakeStorage()).create(newPlant("A")).plant;
+    const storage = fakeStorage({ [STORAGE_KEY]: JSON.stringify({ schema: SCHEMA, plants: [plant], models: {} }) });
+    assert.deepEqual(storeOver(storage).read().models, {});
+  });
+});
+
+describe("the scoring model store", () => {
+  /** A model store with times one minute apart. */
+  function modelStoreOver(storage) {
+    let minutes = 0;
+    return createModelStore(storage, { now: () => new Date(Date.UTC(2026, 10, 27, 12, minutes++)).toISOString() });
+  }
+  /** The default model with Pilot starting at 65 and build vs. buy in step. */
+  function editedModel() {
+    const draft = draftFromModel(DEFAULT_MODEL);
+    draft.bands[1] = "65";
+    draft.thresholds.buyOverall = "65";
+    draft.thresholds.buildOverall = "65";
+    return modelFromDraft(DEFAULT_MODEL, draft).model;
+  }
+  const DEFAULT_HASH = modelHash(DEFAULT_MODEL);
+
+  test("with nothing stored, the default model is in use", () => {
+    const read = modelStoreOver(fakeStorage()).read();
+    assert.equal(read.status, "ok");
+    assert.equal(read.edited, false);
+    assert.equal(read.hash, DEFAULT_HASH);
+    assert.deepEqual(read.model, DEFAULT_MODEL);
+    assert.equal(read.savedAt, null);
+  });
+
+  test("an edited model is stored whole, under its own key, and survives a reload", () => {
+    const storage = fakeStorage();
+    const model = editedModel();
+    assert.deepEqual(modelStoreOver(storage).save(model), { ok: true, kept: true });
+    assert.deepEqual(JSON.parse(storage.data.get(MODEL_KEY)), { schema: MODEL_SCHEMA, savedAt: "2026-11-27T12:00:00.000Z", model });
+    const read = modelStoreOver(storage).read();
+    assert.equal(read.edited, true);
+    assert.equal(read.hash, modelHash(model));
+    assert.deepEqual(read.model, model);
+    assert.equal(read.savedAt, "2026-11-27T12:00:00.000Z");
+  });
+
+  test("it is kept apart from the saved plants, which keep their own models", () => {
+    const storage = fakeStorage();
+    const plants = storeOver(storage);
+    modelStoreOver(storage).save(editedModel());
+    plants.create(newPlant("A"));
+    plants.remove(plants.read().plants[0].id);
+    assert.ok(storage.data.has(MODEL_KEY));
+    assert.equal(modelStoreOver(storage).read().edited, true);
+  });
+
+  test("Restore defaults removes the stored model", () => {
+    const storage = fakeStorage();
+    const store = modelStoreOver(storage);
+    store.save(editedModel());
+    assert.deepEqual(store.restoreDefaults(), { ok: true, kept: true });
+    assert.equal(storage.data.has(MODEL_KEY), false);
+    assert.equal(store.read().edited, false);
+  });
+
+  test("saving a model identical to the default removes the stored model too", () => {
+    const storage = fakeStorage();
+    const store = modelStoreOver(storage);
+    store.save(editedModel());
+    store.save(structuredClone(DEFAULT_MODEL));
+    assert.equal(storage.data.size, 0);
+  });
+
+  test("a model that breaks the Settings rules is refused and nothing is written", () => {
+    const storage = fakeStorage();
+    const bad = structuredClone(DEFAULT_MODEL);
+    bad.bands[1].min = 65; // "Lean buy" left at 60: out of step
+    assert.deepEqual(modelStoreOver(storage).save(bad), { ok: false, message: MODEL_MESSAGES.invalid });
+    assert.equal(storage.data.size, 0);
+  });
+
+  test("returned models are copies", () => {
+    const storage = fakeStorage();
+    const store = modelStoreOver(storage);
+    store.save(editedModel());
+    store.read().model.weights.High = 9;
+    assert.equal(store.read().model.weights.High, 3);
+    store.read().model.bands.pop();
+    assert.equal(store.read().model.bands.length, 4);
+  });
+
+  test("blocked storage: the default is used, and a saved model lasts for this page only", () => {
+    const store = modelStoreOver(null);
+    const read = store.read();
+    assert.equal(read.status, "unavailable");
+    assert.equal(read.message, MODEL_MESSAGES.unavailable);
+    assert.equal(read.edited, false);
+    const model = editedModel();
+    assert.deepEqual(store.save(model), { ok: true, kept: false, message: MODEL_MESSAGES.unavailable });
+    assert.deepEqual(store.read().model, model);
+    store.restoreDefaults();
+    assert.equal(store.read().edited, false);
+    assert.equal(modelStoreOver(null).read().edited, false);
+  });
+
+  test("storage that throws on reading is treated as blocked", () => {
+    const storage = fakeStorage();
+    storage.failGet = new Error("SecurityError");
+    assert.equal(modelStoreOver(storage).read().status, "unavailable");
+  });
+
+  test("full storage: the save fails with a clear message and the stored model is intact", () => {
+    const storage = fakeStorage();
+    const store = modelStoreOver(storage);
+    store.save(editedModel());
+    const before = storage.data.get(MODEL_KEY);
+    const other = editedModel();
+    other.weights.High = 4;
+    storage.failSet = quotaError();
+    assert.deepEqual(store.save(other), { ok: false, message: MODEL_MESSAGES.full });
+    storage.failSet = new Error("odd");
+    assert.deepEqual(store.save(other), { ok: false, message: MODEL_MESSAGES.writeFailed });
+    storage.failSet = null;
+    assert.equal(storage.data.get(MODEL_KEY), before);
+  });
+
+  test("an unreadable stored model is set aside unchanged, reported once, and the default used", () => {
+    const storage = fakeStorage({ [MODEL_KEY]: "{ not json" });
+    const store = modelStoreOver(storage);
+    const read = store.read();
+    assert.equal(read.status, "ok");
+    assert.equal(read.edited, false);
+    assert.equal(read.notice, MODEL_MESSAGES.setAside);
+    assert.equal(storage.data.get(`${MODEL_KEY}:unreadable-2026-11-27T12:00:00.000Z`), "{ not json");
+    assert.equal(storage.data.has(MODEL_KEY), false);
+    assert.equal(store.read().notice, null);
+  });
+
+  test("a stored model that breaks the rules (edited by hand) is set aside too", () => {
+    const bad = structuredClone(DEFAULT_MODEL);
+    bad.buildVsBuy.thresholds.notYetBelow = 45;
+    const raw = JSON.stringify({ schema: MODEL_SCHEMA, savedAt: "2026-11-27T12:00:00.000Z", model: bad });
+    const storage = fakeStorage({ [MODEL_KEY]: raw });
+    const read = modelStoreOver(storage).read();
+    assert.equal(read.hash, DEFAULT_HASH);
+    assert.equal(read.notice, MODEL_MESSAGES.setAside);
+    assert.deepEqual([...storage.data.values()], [raw]);
+    assert.equal(storage.data.has(MODEL_KEY), false);
+  });
+
+  test("a model saved by a newer version is neither read nor overwritten", () => {
+    const raw = JSON.stringify({ schema: MODEL_SCHEMA + 1, model: "future" });
+    const storage = fakeStorage({ [MODEL_KEY]: raw });
+    const store = modelStoreOver(storage);
+    const read = store.read();
+    assert.equal(read.status, "newer");
+    assert.equal(read.message, MODEL_MESSAGES.newer);
+    assert.equal(read.hash, DEFAULT_HASH);
+    assert.deepEqual(store.save(editedModel()), { ok: false, message: MODEL_MESSAGES.newer });
+    assert.deepEqual(store.restoreDefaults(), { ok: false, message: MODEL_MESSAGES.newer });
+    assert.equal(storage.data.get(MODEL_KEY), raw);
+    assert.equal(storage.data.size, 1);
+  });
+
+  test("an unreadable model that can't be set aside locks saving, so it is never overwritten", () => {
+    const storage = fakeStorage({ [MODEL_KEY]: "{ not json" });
+    storage.failSet = quotaError();
+    const store = modelStoreOver(storage);
+    assert.equal(store.read().status, "locked");
+    assert.deepEqual(store.save(editedModel()), { ok: false, message: MODEL_MESSAGES.locked });
+    assert.equal(storage.data.get(MODEL_KEY), "{ not json");
+    assert.equal(storage.data.size, 1);
   });
 });

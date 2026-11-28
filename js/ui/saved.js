@@ -2,8 +2,8 @@
 // duplicate and delete, and the choice of plants to compare. Names and notes are the manager's own
 // text, so they are only ever set as text.
 
-import { assess } from "../model.js";
-import { NAME_MAX, NOTES_MAX, formFromPlant, keyedAssessment, nameProblem } from "../plants.js";
+import { NAME_MAX, NOTES_MAX, keyedAssessment, nameProblem } from "../plants.js";
+import { criterionNames, plantStanding, standingSentences, versionLabel } from "../settings.js";
 import { hiddenMessage } from "../store.js";
 import { COMPARE_MAX, COMPARE_MIN, createComparison } from "./compare.js";
 import { askName, confirmAction } from "./dialog.js";
@@ -22,10 +22,13 @@ const quoted = (name) => `“${name}”`;
  * Wires up the Saved plants section in index.html. inputs is the form (read/write), exampleName(key)
  * gives an example plant's display name, and onLoad runs after a saved plant is written to the form.
  * onChange runs whenever the saved plants or what the scorecard shows may have changed.
- * Returns showExample(key) and formEdited(), which tell it what the form shows, refresh(), and
- * current() and plants(), which report what it knows.
+ * Returns showExample(key) and formEdited(), which tell it what the form shows, refresh(),
+ * setModel(model) for a new scoring model, and current() and plants(), which report what it knows.
+ * Saved plants are re-scored under the current model (Aaron, 2026-11-27); one saved under another
+ * model is marked, with what changed since.
  */
-export function createSavedPlants({ model, store, inputs, exampleName, onLoad, onChange = () => {} }) {
+export function createSavedPlants({ model: initialModel, store, inputs, exampleName, onLoad, onChange = () => {} }) {
+  let model = initialModel;
   const byId = (id) => document.getElementById(id);
   const showingLines = [byId("showingTop"), byId("showingSave")];
   const storeMessage = byId("storeMsg");
@@ -56,7 +59,8 @@ export function createSavedPlants({ model, store, inputs, exampleName, onLoad, o
   let example = null;
   let edited = false;
 
-  let entries = []; // { plant, form, result } per saved plant, in stored order
+  let entries = []; // { plant, form, result, standing } per saved plant, in stored order
+  let models = {}; // the stored copy of each model a plant was saved under, by hash
   let selected = []; // ids of the plants to compare, in the order they were ticked
   let notice = null; // a one-time notice from the store, kept on screen for this visit
 
@@ -96,6 +100,7 @@ export function createSavedPlants({ model, store, inputs, exampleName, onLoad, o
       parts = ["saved plant ", quoted(loaded.name)];
       if (edited) parts.push(", with unsaved changes");
       else if (loaded.exampleOf) parts.push(" (example figures, not real data)");
+      if (!findEntry(loadedId).standing.onCurrent) parts.push(", saved under a different scoring model");
     } else if (example) {
       parts = edited
         ? ["unsaved scores, started from the example plant ", quoted(exampleName(example))]
@@ -111,7 +116,7 @@ export function createSavedPlants({ model, store, inputs, exampleName, onLoad, o
     onChange();
   }
 
-  function plantItem({ plant, result }) {
+  function plantItem({ plant, result, standing }) {
     const checkboxId = `compare-${plant.id}`;
     const checkbox = el("input", { type: "checkbox", id: checkboxId, "aria-describedby": "compareHint" });
     checkbox.checked = selected.includes(plant.id);
@@ -135,7 +140,9 @@ export function createSavedPlants({ model, store, inputs, exampleName, onLoad, o
 
     const tags = [];
     if (plant.exampleOf) tags.push(el("span", { class: "tag" }, "Example plant"));
+    if (!standing.onCurrent) tags.push(el("span", { class: "tag warn" }, "Different model"));
     if (plant.id === loadedId) tags.push(el("span", { class: "tag current" }, "In the scorecard"));
+    const about = standingSentences(standing);
 
     return el(
       "li",
@@ -157,6 +164,7 @@ export function createSavedPlants({ model, store, inputs, exampleName, onLoad, o
         el("b", { class: "mono" }, String(result.overall)),
         ` · ${result.verdict.label} · Saved ${formatDate(plant.updatedAt)}`,
       ),
+      ...(about.length ? [el("p", { class: "plant-standing" }, about.join(" "))] : []),
       ...(plant.notes ? [el("p", { class: "plant-notes" }, plant.notes)] : []),
       el(
         "div",
@@ -186,9 +194,10 @@ export function createSavedPlants({ model, store, inputs, exampleName, onLoad, o
     const read = store.read();
     notice = read.notice ?? notice;
 
+    models = read.models;
     entries = read.plants.map((plant) => {
-      const values = formFromPlant(model, plant);
-      return { plant, form: values, result: assess(model, values) };
+      const standing = plantStanding(plant, model, models[plant.modelHash] ?? null);
+      return { plant, form: standing.form, result: standing.now, standing };
     });
     selected = selected.filter((id) => findEntry(id));
 
@@ -312,7 +321,8 @@ export function createSavedPlants({ model, store, inputs, exampleName, onLoad, o
         return;
       }
     }
-    const values = formFromPlant(model, plant);
+    const standing = plantStanding(plant, model, models[plant.modelHash] ?? null);
+    const values = standing.form;
     inputs.write(values);
     loadedId = plant.id;
     loadedName = plant.name;
@@ -327,9 +337,16 @@ export function createSavedPlants({ model, store, inputs, exampleName, onLoad, o
     focusAction(plant.id, "load");
 
     let message = `Loaded ${quoted(plant.name)} into the scorecard.`;
+    if (!standing.onCurrent) {
+      message += ` It was saved under a different scoring model, version ${versionLabel(standing.savedHash)}, and is scored here under the current one. Save its changes to record it under the current model.`;
+    }
     if (values.missing.length) {
-      const names = values.missing.map(({ dimension, criterion }) => criterion ?? `${dimension} priority`);
-      message += ` It has no saved value for ${names.join("; ")}, so those start at the middle setting.`;
+      const one = values.missing.length === 1;
+      message += ` It has no saved value for ${criterionNames(values.missing)}, so ${one ? "it starts" : "those start"} at the middle setting.`;
+    }
+    if (standing.ignored.length) {
+      const one = standing.ignored.length === 1;
+      message += ` Its saved ${one ? "score" : "scores"} for ${criterionNames(standing.ignored)} no longer ${one ? "counts" : "count"}: the current model has no such criterion.`;
     }
     sayInList(message);
   }
@@ -418,15 +435,33 @@ export function createSavedPlants({ model, store, inputs, exampleName, onLoad, o
       drawShowing();
     },
     refresh,
+    /** The scoring model changed: the plants are re-scored under it. */
+    setModel(next) {
+      model = next;
+      comparison.setModel(next);
+      refresh();
+    },
     /**
      * What the scorecard shows: plant is the saved plant loaded into it (or null), example the example
      * plant's key (or null), and edited whether scores or priorities changed since. typedName and notes
      * are what the save form holds now.
      */
     current() {
-      const loaded = loadedId ? findEntry(loadedId)?.plant : null;
+      const entry = loadedId ? findEntry(loadedId) : null;
+      const loaded = entry?.plant;
       return {
-        plant: loaded ? { name: loaded.name, updatedAt: loaded.updatedAt, exampleOf: loaded.exampleOf } : null,
+        plant: loaded
+          ? {
+              name: loaded.name,
+              updatedAt: loaded.updatedAt,
+              exampleOf: loaded.exampleOf,
+              standing: {
+                onCurrent: entry.standing.onCurrent,
+                savedHash: entry.standing.savedHash,
+                changes: entry.standing.changes,
+              },
+            }
+          : null,
         example,
         edited,
         typedName: nameInput.value.trim(),

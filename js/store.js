@@ -12,7 +12,9 @@
 // (overall, verdict, build vs. buy) are never stored; they are recomputed from the scores.
 
 import { planImport } from "./backup.js";
+import { DEFAULT_MODEL } from "./config.js";
 import { canonicalJson, copyName, isStoredPlant, modelHash, nameProblem, notesProblem } from "./plants.js";
+import { DEFAULT_HASH, settingsProblems } from "./settings.js";
 
 // Projects on one GitHub Pages account share an origin, and so a localStorage: hence the prefix.
 export const STORAGE_KEY = "emgt895-scorecard:plants";
@@ -180,12 +182,21 @@ export function createStore(storage, { now = () => new Date().toISOString(), new
   }
 
   return {
-    /** { status, message, plants, hidden, notice }. notice reports data set aside, once. */
+    /**
+     * { status, message, plants, models, hidden, notice }. models holds the stored copy of each
+     * model the plants were saved under, by hash; one that is missing is left out. notice reports
+     * data set aside, once.
+     */
     read() {
-      const { status, message, plants, hidden } = load();
+      const { status, message, record, plants, hidden } = load();
       const notice = pendingNotice;
       pendingNotice = null;
-      return { status, message, plants: copy(plants), hidden, notice };
+      const models = {};
+      for (const plant of plants) {
+        const model = record && Object.hasOwn(record.models, plant.modelHash) ? record.models[plant.modelHash] : null;
+        if (isObject(model)) models[plant.modelHash] = model;
+      }
+      return { status, message, plants: copy(plants), models: copy(models), hidden, notice };
     },
 
     /** Saves a new plant. assessment is keyedAssessment() output, scored under model. */
@@ -289,6 +300,124 @@ export function createStore(storage, { now = () => new Date().toISOString(), new
         state.record.plants.splice(state.record.plants.indexOf(plant), 1);
         return { plant };
       });
+    },
+  };
+}
+
+// The scoring model, once it has been edited in Settings, under its own key:
+//   { schema: 1, savedAt, model }
+// with model whole, in the shape of DEFAULT_MODEL. No record means the tool's default model, so
+// saving a model identical to the default (as Restore defaults does) removes the record. A stored
+// model is checked against every Settings rule each time it is read.
+export const MODEL_KEY = "emgt895-scorecard:model";
+export const MODEL_SCHEMA = 1;
+
+export const MODEL_MESSAGES = {
+  unavailable:
+    "This browser is blocking the site's storage, so an edited model can't be kept: a model you save here applies only until this page is closed.",
+  newer:
+    "Your scoring model was saved by a newer version of this tool. Reload the page to get the latest version. Until then the scorecard uses the tool's default model, your saved model is left untouched, and saving a model is turned off.",
+  locked:
+    "Your saved scoring model couldn't be read or set aside, so the scorecard uses the tool's default model, and saving a model is turned off to avoid overwriting it.",
+  setAside:
+    "Your saved scoring model couldn't be read, so the scorecard uses the tool's default model. The unreadable copy has been kept, unchanged, in this browser's storage under a backup name.",
+  invalid: "The model can't be saved: it doesn't meet the rules in Settings.",
+  full: "Couldn't save the model: this browser's storage for the site is full. Nothing already saved was lost. Delete a saved plant you no longer need, then try again.",
+  writeFailed: "Couldn't save the model: the browser refused to store it. Nothing already saved was lost.",
+};
+
+/**
+ * The scoring model in use, over storage (a localStorage-like object, or null when unavailable).
+ * Every storage access is in try/catch. Where storage is unavailable, a saved model is kept for
+ * this page only.
+ */
+export function createModelStore(storage, { now = () => new Date().toISOString() } = {}) {
+  let pendingNotice = null; // set when an unreadable model was set aside, until read() reports it
+  let pageOnly = null; // { model, savedAt } while storage is unavailable
+
+  const fallback = (status) => ({ status, message: MODEL_MESSAGES[status] ?? null, model: DEFAULT_MODEL, savedAt: null });
+  const unavailable = () => ({
+    status: "unavailable",
+    message: MODEL_MESSAGES.unavailable,
+    model: pageOnly?.model ?? DEFAULT_MODEL,
+    savedAt: pageOnly?.savedAt ?? null,
+  });
+
+  /** { status, message, model, savedAt }; status is ok, unavailable, newer or locked. */
+  function load() {
+    if (!storage) return unavailable();
+    let raw;
+    try {
+      raw = storage.getItem(MODEL_KEY);
+    } catch {
+      return unavailable();
+    }
+    if (raw === null) return fallback("ok");
+
+    let parsed;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      parsed = undefined;
+    }
+    if (isObject(parsed) && Number.isInteger(parsed.schema) && parsed.schema > MODEL_SCHEMA) return fallback("newer");
+    if (
+      isObject(parsed) &&
+      parsed.schema === MODEL_SCHEMA &&
+      isObject(parsed.model) &&
+      settingsProblems(parsed.model).length === 0
+    ) {
+      return { status: "ok", message: null, model: parsed.model, savedAt: typeof parsed.savedAt === "string" ? parsed.savedAt : null };
+    }
+    // Unreadable, or a model that breaks the rules: kept under a backup key, untouched.
+    try {
+      storage.setItem(`${MODEL_KEY}:unreadable-${now()}`, raw);
+      storage.removeItem(MODEL_KEY);
+      pendingNotice = MODEL_MESSAGES.setAside;
+      return fallback("ok");
+    } catch {
+      return fallback("locked");
+    }
+  }
+
+  /** Stores model as the one in use: { ok: true, kept } (kept is false for this page only) or { ok: false, message }. */
+  function save(model) {
+    if (settingsProblems(model).length) return { ok: false, message: MODEL_MESSAGES.invalid };
+    const state = load();
+    if (state.status === "newer" || state.status === "locked") return { ok: false, message: state.message };
+    const savedAt = now();
+    const isDefault = canonicalJson(model) === canonicalJson(DEFAULT_MODEL);
+    if (state.status === "unavailable") {
+      pageOnly = isDefault ? null : { model: copy(model), savedAt };
+      return { ok: true, kept: false, message: MODEL_MESSAGES.unavailable };
+    }
+    try {
+      if (isDefault) storage.removeItem(MODEL_KEY);
+      else storage.setItem(MODEL_KEY, JSON.stringify({ schema: MODEL_SCHEMA, savedAt, model }));
+      return { ok: true, kept: true };
+    } catch (error) {
+      return { ok: false, message: isQuotaError(error) ? MODEL_MESSAGES.full : MODEL_MESSAGES.writeFailed };
+    }
+  }
+
+  return {
+    /**
+     * { status, message, model, hash, edited, savedAt, notice }. model is the one in use (the
+     * default unless an edited one is stored), edited whether it differs from the default, and
+     * notice reports an unreadable model set aside, once.
+     */
+    read() {
+      const state = load();
+      const notice = pendingNotice;
+      pendingNotice = null;
+      const model = copy(state.model);
+      const hash = modelHash(model);
+      return { ...state, model, hash, edited: hash !== DEFAULT_HASH, notice };
+    },
+    save,
+    /** Goes back to the tool's default model. */
+    restoreDefaults() {
+      return save(DEFAULT_MODEL);
     },
   };
 }

@@ -5,7 +5,10 @@ import { createRadar } from "./radar.js";
 
 const GAUGE_LENGTH = 2 * Math.PI * 52; // circumference of the r=52 gauge circle in index.html
 
-/** Wires up the static result markup and returns update(result) for assess() output. */
+/**
+ * Wires up the static result markup. Returns update(result) for assess() output, and
+ * setModel(model), which redraws the radar and bars for another model.
+ */
 export function createResults(model) {
   const byId = (id) => document.getElementById(id);
   const gaugeArc = byId("gaugeArc");
@@ -14,22 +17,34 @@ export function createResults(model) {
   const verdictText = byId("verdictText");
   const bvbText = byId("bvbText");
   const gapText = byId("gapText");
-  const radar = createRadar(byId("radar"), model.dimensions);
+  const radarSvg = byId("radar");
+  const barList = byId("bars");
 
-  const bars = model.dimensions.map((dimension) => {
-    const fill = el("div", { class: "fill", style: "width:0%" });
-    const value = el("span", { class: "bv mono" }, "0");
-    byId("bars").append(
-      el(
-        "div",
-        { class: "bar" },
-        el("span", { class: "bl" }, dimension.short),
-        el("div", { class: "track" }, fill),
-        value,
-      ),
-    );
-    return { fill, value };
-  });
+  let current = model;
+  let radar = null;
+  let bars = [];
+
+  function build() {
+    radarSvg.replaceChildren();
+    radar = createRadar(radarSvg, current.dimensions);
+    barList.replaceChildren();
+    bars = current.dimensions.map((dimension) => {
+      const fill = el("div", { class: "fill", style: "width:0%" });
+      const value = el("span", { class: "bv mono" }, "0");
+      barList.append(
+        el(
+          "div",
+          { class: "bar" },
+          el("span", { class: "bl" }, dimension.short),
+          el("div", { class: "track" }, fill),
+          value,
+        ),
+      );
+      return { fill, value };
+    });
+  }
+
+  build();
 
   return {
     update({ dimensionScores, overall, verdict, buildVsBuy, gapIndex, gapPriority }) {
@@ -45,7 +60,7 @@ export function createResults(model) {
       bvbText.textContent = buildVsBuy.text;
 
       // The priority is shown because the biggest gap is not always the lowest score.
-      const gap = model.dimensions[gapIndex];
+      const gap = current.dimensions[gapIndex];
       gapText.textContent = `${gap.name} (${Math.round(dimensionScores[gapIndex])}/100, ${gapPriority} priority) — the dimension holding the decision back.`;
 
       radar.update(dimensionScores);
@@ -53,6 +68,10 @@ export function createResults(model) {
         bars[i].fill.style.width = `${score}%`;
         bars[i].value.textContent = Math.round(score);
       });
+    },
+    setModel(next) {
+      current = next;
+      build();
     },
   };
 }

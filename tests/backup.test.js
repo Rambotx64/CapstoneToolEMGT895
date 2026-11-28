@@ -375,6 +375,27 @@ describe("JSON import writes all or nothing", () => {
   });
 });
 
+describe("the model a file was exported with", () => {
+  test("is read back as currentModel, an edited model included", () => {
+    const edited = clone(DEFAULT_MODEL);
+    edited.weights.High = 4;
+    const { file } = exported();
+    const text = JSON.stringify(backupFile({ plants: file.plants, models: file.models, model: edited, exportedAt: file.exportedAt }));
+    const parsed = parseBackup(text, options);
+    assert.equal(parsed.ok, true);
+    assert.deepEqual(parsed.currentModel, edited);
+    assert.deepEqual(Object.keys(parsed.models), [HASH]); // only the models the plants use
+  });
+
+  test("a file with no plants still carries it", () => {
+    const text = JSON.stringify(backupFile({ plants: [], models: {}, model: DEFAULT_MODEL, exportedAt: "2026-11-27T18:00:00.000Z" }));
+    const parsed = parseBackup(text, options);
+    assert.equal(parsed.ok, true);
+    assert.deepEqual(parsed.plants, []);
+    assert.deepEqual(parsed.currentModel, DEFAULT_MODEL);
+  });
+});
+
 describe("modelProblem", () => {
   test("accepts the default model", () => {
     assert.equal(modelProblem(DEFAULT_MODEL, DEFAULT_MODEL), null);

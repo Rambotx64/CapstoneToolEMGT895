@@ -12,6 +12,7 @@ import {
   methodSentences,
   shownAgainst,
 } from "../js/report.js";
+import { draftFromModel, modelFromDraft } from "../js/settings.js";
 
 const clone = (value) => structuredClone(value);
 
@@ -105,6 +106,19 @@ describe("methodSentences", () => {
     assert.match(text, /“Not yet” below 40/);
     assert.match(text, /“Lean buy” at 60 or more/);
     assert.match(text, /weight × \(100 − score\)/);
+  });
+
+  test("follow a model edited in Settings, build vs. buy included", () => {
+    const draft = draftFromModel(DEFAULT_MODEL);
+    draft.bands = ["85", "65", "45"];
+    Object.assign(draft.thresholds, { notYetBelow: "45", buyOverall: "65", buildOverall: "70", buildReadiness: "75" });
+    draft.weights.Low = "0.5";
+    const { model } = modelFromDraft(DEFAULT_MODEL, draft);
+    const text = methodSentences(model).join(" ");
+    assert.match(text, /Low 0\.5, Med 2 and High 3/);
+    assert.match(text, /Adopt & Scale 85 and above, Pilot 65–84, Prepare 45–64 and Not Ready below 45/);
+    assert.match(text, /“Not yet” below 45; “Lean build \/ custom” at an overall score of 70 or more with Organizational Readiness at 75 or more; otherwise “Lean buy” at 65 or more/);
+    assert.equal(buildVsBuyReason(model, 66, 80), "The overall score, 66, is 65 or more, where Lean buy starts. Leaning build would need an overall score of 70 or more.");
   });
 
   test("follow an edited model", () => {

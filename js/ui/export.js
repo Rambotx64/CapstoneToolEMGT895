@@ -3,6 +3,7 @@
 // nothing is sent anywhere.
 
 import { MAX_FILE_BYTES, IMPORT_MESSAGES, backupFile, parseBackup, planImport } from "../backup.js";
+import { DEFAULT_MODEL } from "../config.js";
 import { plantsCsv } from "../csv.js";
 import { dateStamp, fileSlug } from "../report.js";
 import { confirmAction } from "./dialog.js";
@@ -15,7 +16,7 @@ const NOTHING_SAVED = "There are no saved plants to export yet. Save a plant fir
 const longDate = new Intl.DateTimeFormat(undefined, { dateStyle: "long" });
 
 /** Saves text as a file in the browser's downloads. */
-function download(fileName, text, type) {
+export function download(fileName, text, type) {
   const url = URL.createObjectURL(new Blob([text], { type }));
   const link = el("a", { href: url, download: fileName, hidden: "" });
   document.body.append(link);
@@ -26,11 +27,14 @@ function download(fileName, text, type) {
 }
 
 /**
- * Wires up the Export and import card in index.html. exampleKeys are the example plants' keys, and
- * onImported runs after plants are added. Returns update(plants), which redraws the choice of plants
- * to export from the saved plants (stored shape).
+ * Wires up the Export and import card in index.html. model is the scoring model in use, exampleKeys
+ * the example plants' keys, and onImported runs after plants are added. Returns update(plants),
+ * which redraws the choice of plants to export from the saved plants (stored shape), and
+ * setModel(model). Exports are worked out under the model in use; an import is checked against the
+ * tool's default model, which every model must match in scale, priority levels and dimensions.
  */
-export function createTransfer({ model, store, exampleKeys, onImported }) {
+export function createTransfer({ model: initialModel, store, exampleKeys, onImported }) {
+  let model = initialModel;
   const byId = (id) => document.getElementById(id);
   const which = byId("exportWhich");
   const csvButton = byId("exportCsv");
@@ -102,7 +106,7 @@ export function createTransfer({ model, store, exampleKeys, onImported }) {
     } catch {
       return refuse("The browser couldn't read the file.");
     }
-    const parsed = parseBackup(text, { model, exampleKeys });
+    const parsed = parseBackup(text, { model: DEFAULT_MODEL, exampleKeys });
     if (!parsed.ok) return refuse(parsed.message);
     if (parsed.plants.length === 0) return refuse("It has no saved plants in it.");
 
@@ -163,6 +167,9 @@ export function createTransfer({ model, store, exampleKeys, onImported }) {
         ...plants.map((plant) => el("option", { value: plant.id }, plant.name)),
       );
       which.value = plants.some((plant) => plant.id === kept) ? kept : "";
+    },
+    setModel(next) {
+      model = next;
     },
   };
 }

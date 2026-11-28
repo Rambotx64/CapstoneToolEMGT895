@@ -141,9 +141,9 @@ input[type=range]:focus-visible{outline:2px solid var(--brand);outline-offset:3p
 .section-lede{margin:6px 0 16px;max-width:72ch;color:var(--muted);font-size:14px}
 .saved-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;align-items:start}
 @media(max-width:900px){.saved-grid{grid-template-columns:minmax(0,1fr)}}
-.saved .card h3{font-size:13px;font-family:"IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:12px}
-.saved .card h3:focus-visible{outline:2px solid var(--brand);outline-offset:3px;border-radius:3px}
-.saved .card h3:focus:not(:focus-visible){outline:none}
+.saved .card h3,.settings .card h3{font-size:13px;font-family:"IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:12px}
+.saved .card h3:focus-visible,.settings .card h3:focus-visible{outline:2px solid var(--brand);outline-offset:3px;border-radius:3px}
+.saved .card h3:focus:not(:focus-visible),.settings .card h3:focus:not(:focus-visible){outline:none}
 .compare{margin-top:16px}
 .store-msg{margin:0 0 16px;padding:12px 14px;border:1px solid var(--prep);border-left-width:4px;border-radius:8px;background:var(--surface);font-size:13.5px}
 .store-msg p{margin:0}
@@ -155,7 +155,7 @@ input[type=range]:focus-visible{outline:2px solid var(--brand);outline-offset:3p
 .field input,.field textarea{display:block;width:100%;font:inherit;font-size:14px;color:var(--ink);background:var(--surface2);border:1px solid var(--field-line);border-radius:7px;padding:7px 10px}
 .field textarea{resize:vertical;min-height:4.5em}
 .field input:focus-visible,.field textarea:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
-.field input[aria-invalid="true"]{border-color:var(--stop)}
+.field input[aria-invalid="true"],.field textarea[aria-invalid="true"]{border-color:var(--stop);border-width:2px}
 .field input:disabled,.field textarea:disabled{opacity:.6;cursor:not-allowed}
 .field-error{margin:6px 0 0;font-size:13px;font-weight:600;color:var(--stop);overflow-wrap:anywhere}
 .form-actions,.dialog-actions{display:flex;flex-wrap:wrap;gap:8px}
@@ -185,6 +185,8 @@ button.primary:disabled:hover{background:var(--brand)}
 .tag.current{border-color:var(--brand);color:var(--brand);background:var(--surface)}
 .plant-meta{margin:4px 0 0 26px;font-size:13px;color:var(--muted)}
 .plant-meta b{color:var(--ink)}
+.plant-standing{margin:6px 0 0 26px;padding-left:9px;border-left:3px solid var(--prep);font-size:13px;overflow-wrap:anywhere}
+.tag.warn{border-color:var(--prep);color:var(--ink);background:var(--surface)}
 .plant-notes{margin:4px 0 0 26px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .plant-actions{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0 26px}
 .plant-actions button{padding:4px 10px;font-size:13px}
@@ -243,6 +245,51 @@ button.primary:disabled:hover{background:var(--brand)}
 .dialog-list{margin:-6px 0 16px;padding-left:20px;font-size:14px;color:var(--muted);overflow-wrap:anywhere}
 .dialog-list li+li{margin-top:4px}
 
+/* the scoring model: Settings panel, model files and warnings about plants saved under another model */
+.model-line{margin-top:4px}
+.settings{margin-top:30px}
+.settings .card+.card{margin-top:16px}
+.model-status{margin:0 0 18px;font-size:14px;max-width:80ch;overflow-wrap:anywhere}
+.settings-group{margin:0 0 22px;padding:0;border:0;min-width:0}
+.settings-group legend,.settings-subtitle{padding:0;margin:0 0 4px;font-family:"Archivo",system-ui,sans-serif;font-size:16px;font-weight:700;letter-spacing:-.01em}
+.settings .card h3.settings-subtitle{font-family:"Archivo",system-ui,sans-serif;font-size:16px;letter-spacing:-.01em;text-transform:none;color:var(--ink);font-weight:700;margin-bottom:4px}
+.settings-group>.hint,.settings-criteria>.hint{max-width:80ch}
+.settings-numbers{display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:0 18px;align-items:start}
+.settings-numbers.wide{grid-template-columns:minmax(0,1fr);max-width:40rem}
+.field .hint{margin:0 0 5px}
+.field.number input{max-width:8rem}
+.band-preview{margin:0;color:var(--ink)}
+.settings-criteria{margin:0 0 20px}
+.settings-dim{margin:0 0 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface2)}
+.settings-dim>summary{padding:10px 14px;font-weight:600;cursor:pointer;border-radius:10px;overflow-wrap:anywhere}
+.settings-dim>summary:hover .settings-dim-name{text-decoration:underline}
+.settings-dim>summary:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.settings-dim-count{font-weight:400;color:var(--muted)}
+.settings-dim-body{padding:0 14px 14px}
+.crit-edit-list{list-style:none;margin:0 0 12px;padding:0}
+.crit-edit{margin:0;padding:12px 0 4px;border:0;border-top:1px solid var(--line);min-width:0}
+.crit-edit legend{padding:0;margin-bottom:6px;font-weight:600;font-size:14px}
+.crit-edit .field textarea{min-height:3.2em}
+.crit-edit button.remove{margin:0 0 8px;padding:4px 10px;font-size:13px}
+.settings-dim-body>.hint{margin:8px 0 0}
+.settings-dim-body>.field-error{margin:0 0 10px}
+.unsaved{margin:10px 0 0;font-size:13.5px;font-weight:600}
+.error-summary{margin:0 0 20px;padding:12px 14px;border:2px solid var(--stop);border-radius:8px;background:var(--surface)}
+.error-summary:focus{outline:2px solid var(--brand);outline-offset:2px}
+.error-summary:focus:not(:focus-visible){outline:none}
+.settings .card .error-summary h3{margin:0 0 6px;font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:15px;letter-spacing:0;text-transform:none;color:var(--stop);font-weight:600}
+.error-summary ul{margin:0;padding-left:20px;font-size:14px}
+.error-summary li+li{margin-top:4px}
+.error-summary a{color:var(--stop);font-weight:600;overflow-wrap:anywhere}
+.error-summary a:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:2px}
+.model-files .hint{max-width:80ch}
+.model-warning{margin:12px 0 0;padding:12px 14px;border:1px solid var(--prep);border-left-width:4px;border-radius:8px;background:var(--surface);font-size:13.5px;overflow-wrap:anywhere}
+.model-warning p{margin:0}
+.model-warning ul{margin:6px 0 0;padding-left:20px}
+.model-warning li+li{margin-top:4px}
+.model-warning .plant-name{font-weight:600}
+.compare-table .model-different{font-weight:600;color:var(--ink)}
+
 /* printed report: hidden on screen, and the only thing printed. Black on white throughout, with
    borders rather than fills, so it reads in black and white and without background graphics. */
 .report{display:none}
@@ -260,6 +307,7 @@ button.primary:disabled:hover{background:var(--brand)}
   .report-status{margin:0}
   .report-meta{display:flex;flex-wrap:wrap;gap:2pt 18pt;margin:6pt 0 0;font-size:9pt}
   .report-meta div{display:flex;gap:4pt}
+  .report-meta div[hidden]{display:none}
   .report-meta dt{font-weight:600}
   .report-meta dt::after{content:":"}
   .report-meta dd{margin:0}

@@ -16,16 +16,18 @@ export const VERSION = 1;
 export const MAX_FILE_BYTES = 5_000_000; // more than a browser's whole storage for the site
 export const MAX_PLANTS = 500;
 
-const LABEL_MAX = 200; // names in a model
-const TEXT_MAX = 2000; // descriptions and rubric text in a model
-const CRITERIA_MAX = 30;
+// Limits on a model's contents. The Settings panel (js/settings.js) keeps within them too, so any
+// model it saves can be exported and imported again.
+export const LABEL_MAX = 200; // names in a model
+export const TEXT_MAX = 2000; // descriptions and rubric text in a model
+export const CRITERIA_MAX = 30;
 const BANDS_MAX = 10;
 const TONES = ["go", "pilot", "prep", "stop"];
 const THRESHOLDS = ["notYetBelow", "buildReadiness", "buildOverall", "buyOverall"];
 const OUTCOMES = ["notYet", "build", "buy", "prepareThenBuy"];
 const HASH = /^[0-9a-f]{8}$/;
 // Criterion keys start with a letter, so none can be a key with a special meaning such as __proto__.
-const CRITERION_KEY = /^[A-Za-z][A-Za-z0-9-]{0,63}$/;
+export const CRITERION_KEY = /^[A-Za-z][A-Za-z0-9-]{0,63}$/;
 const ISO_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/;
 
 export const IMPORT_MESSAGES = {
@@ -218,9 +220,11 @@ function readPlant(value, scoredUnder, exampleKeys) {
 }
 
 /**
- * Reads an export file's text. model is the tool's model and exampleKeys the example plants' keys.
- * Returns { ok: true, exportedAt, plants, models } with plants checked and rebuilt (without ids) and
- * models holding just the ones they use; or { ok: false, message } for the first problem found.
+ * Reads an export file's text. model is the tool's default model, which a file's models must match
+ * in scale, priority levels and dimensions, and exampleKeys the example plants' keys.
+ * Returns { ok: true, exportedAt, plants, models, currentModel } with plants checked and rebuilt
+ * (without ids), models holding just the ones they use, and currentModel the model the file was
+ * exported with; or { ok: false, message } for the first problem found.
  */
 export function parseBackup(text, { model, exampleKeys }) {
   const fail = (message) => ({ ok: false, message });
@@ -266,7 +270,7 @@ export function parseBackup(text, { model, exampleKeys }) {
     plants.push(plant);
     models[hash] = data.models[hash];
   }
-  return { ok: true, exportedAt: data.exportedAt, plants, models };
+  return { ok: true, exportedAt: data.exportedAt, plants, models, currentModel: data.models[data.currentModel] };
 }
 
 /**

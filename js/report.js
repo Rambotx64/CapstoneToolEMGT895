@@ -20,7 +20,8 @@ export function shownAgainst(score, threshold) {
   return String(rounded);
 }
 
-function listWithAnd(items) {
+/** "a", "a and b", "a, b and c". */
+export function listWithAnd(items) {
   if (items.length <= 1) return items.join("");
   return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 }

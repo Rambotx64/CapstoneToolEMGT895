@@ -2,9 +2,9 @@
 // browser prints (see the print styles in css/app.css). It reads in black and white and doesn't rely
 // on background colors, which browsers leave out of prints by default.
 
-import { DEFAULT_MODEL } from "../config.js";
 import { modelHash } from "../plants.js";
 import { buildVsBuyReason, callExplanation, callLabel, methodSentences } from "../report.js";
+import { changesText, versionLabel } from "../settings.js";
 import { el, svgEl } from "./dom.js";
 import { createRadar } from "./radar.js";
 
@@ -57,16 +57,30 @@ function describe({ plant, example, edited, typedName }, exampleName) {
 /**
  * Builds the report inside container. exampleName(key) gives an example plant's display name.
  * Returns update({ form, result, showing, printedAt }): the form's values, their assess() result,
- * what the scorecard shows (saved.js current()) and when the report is printed.
+ * what the scorecard shows (saved.js current()) and when the report is printed; and
+ * setModel(model), which rebuilds it for another model.
  */
 export function createReport(container, model, exampleName) {
-  const version = modelHash(model);
-  const versionText = `version ${version}${version === modelHash(DEFAULT_MODEL) ? ", the tool's default" : ", edited"}`;
+  let update = build(model, container, exampleName);
+  return {
+    update: (state) => update(state),
+    setModel(next) {
+      update = build(next, container, exampleName);
+    },
+  };
+}
+
+/** Builds the report for model; returns its update function. */
+function build(model, container, exampleName) {
+  container.replaceChildren();
+  const versionText = `version ${versionLabel(modelHash(model))}`;
 
   const title = el("h1", { class: "report-title" });
   const status = el("p", { class: "report-status" });
   const printed = el("dd");
   const saved = el("dd");
+  const savedUnder = el("dd");
+  const savedUnderRow = el("div", { hidden: "" }, el("dt", {}, "Saved under model"), savedUnder);
   const notice = el("p", { class: "report-notice", hidden: "" });
 
   const overall = el("span", { class: "report-overall-num" });
@@ -97,6 +111,7 @@ export function createReport(container, model, exampleName) {
         el("div", {}, el("dt", {}, "Printed"), printed),
         el("div", {}, el("dt", {}, "Saved"), saved),
         el("div", {}, el("dt", {}, "Scoring model"), el("dd", {}, versionText)),
+        savedUnderRow,
       ),
     ),
     notice,
@@ -136,7 +151,7 @@ export function createReport(container, model, exampleName) {
       el(
         "p",
         {},
-        `Results are worked out from the scores under scoring model ${versionText}. A different version code means the weights, thresholds or criteria differed.`,
+        `Results are worked out from the scores under scoring model ${versionText}. A different version code means the weights, thresholds, criteria or their wording differed.`,
       ),
     ),
   );
@@ -196,43 +211,52 @@ export function createReport(container, model, exampleName) {
     );
   }
 
-  return {
-    update({ form, result, showing, printedAt }) {
-      const about = describe(showing, exampleName);
-      title.textContent = about.title;
-      status.textContent = about.status;
-      printed.textContent = longDate.format(printedAt);
-      saved.textContent = about.savedAt ? longDateTime.format(new Date(about.savedAt)) : "Not saved";
-      notice.textContent = about.notice ?? "";
-      notice.hidden = !about.notice;
+  return function update({ form, result, showing, printedAt }) {
+    const about = describe(showing, exampleName);
+    title.textContent = about.title;
+    status.textContent = about.status;
+    printed.textContent = longDate.format(printedAt);
+    saved.textContent = about.savedAt ? longDateTime.format(new Date(about.savedAt)) : "Not saved";
+    notice.textContent = about.notice ?? "";
+    notice.hidden = !about.notice;
 
-      overall.textContent = String(result.overall);
-      verdict.textContent = result.verdict.label;
-      verdictText.textContent = result.verdict.text;
+    // A saved plant scored under another model is re-scored under this one; the header says so. It
+    // goes in the header, not the method note, so the worst-case report still fits two pages.
+    const standing = showing.plant?.standing;
+    const otherModel = standing && !standing.onCurrent;
+    savedUnderRow.hidden = !otherModel;
+    if (otherModel) {
+      status.textContent = `${about.status} It was saved under a different scoring model and is re-scored here under the current one.`;
+      const changed = standing.changes ? `; changed since: ${changesText(standing.changes)}` : "";
+      savedUnder.textContent = `version ${versionLabel(standing.savedHash)}${changed}`;
+    }
 
-      const readinessIndex = model.dimensions.findIndex((d) => d.key === model.buildVsBuy.readinessKey);
-      call.textContent = callLabel(result.buildVsBuy.text);
-      callText.textContent = capitalized(callExplanation(result.buildVsBuy.text));
-      callWhy.replaceChildren(
-        el("b", {}, "Why: "),
-        buildVsBuyReason(model, result.overall, result.dimensionScores[readinessIndex]),
-      );
+    overall.textContent = String(result.overall);
+    verdict.textContent = result.verdict.label;
+    verdictText.textContent = result.verdict.text;
 
-      const gapDimension = model.dimensions[result.gapIndex];
-      gap.textContent = gapDimension.name;
-      gapText.textContent = `${Math.round(result.dimensionScores[result.gapIndex])} / 100 at ${result.gapPriority} priority. It has the most priority-weighted points missing of any dimension, so closing it would raise the overall score most.`;
+    const readinessIndex = model.dimensions.findIndex((d) => d.key === model.buildVsBuy.readinessKey);
+    call.textContent = callLabel(result.buildVsBuy.text);
+    callText.textContent = capitalized(callExplanation(result.buildVsBuy.text));
+    callWhy.replaceChildren(
+      el("b", {}, "Why: "),
+      buildVsBuyReason(model, result.overall, result.dimensionScores[readinessIndex]),
+    );
 
-      radarSvg.setAttribute(
-        "aria-label",
-        `Radar chart of readiness by dimension: ${model.dimensions
-          .map((dimension, d) => `${dimension.name} ${Math.round(result.dimensionScores[d])}`)
-          .join(", ")}.`,
-      );
-      radar.update(result.dimensionScores);
-      drawTable(form, result);
+    const gapDimension = model.dimensions[result.gapIndex];
+    gap.textContent = gapDimension.name;
+    gapText.textContent = `${Math.round(result.dimensionScores[result.gapIndex])} / 100 at ${result.gapPriority} priority. It has the most priority-weighted points missing of any dimension, so closing it would raise the overall score most.`;
 
-      notesText.textContent = showing.notes.trim() ? showing.notes : "";
-      notes.hidden = !showing.notes.trim();
-    },
+    radarSvg.setAttribute(
+      "aria-label",
+      `Radar chart of readiness by dimension: ${model.dimensions
+        .map((dimension, d) => `${dimension.name} ${Math.round(result.dimensionScores[d])}`)
+        .join(", ")}.`,
+    );
+    radar.update(result.dimensionScores);
+    drawTable(form, result);
+
+    notesText.textContent = showing.notes.trim() ? showing.notes : "";
+    notes.hidden = !showing.notes.trim();
   };
 }

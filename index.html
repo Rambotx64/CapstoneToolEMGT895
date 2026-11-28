@@ -23,9 +23,11 @@
       <button class="preset" data-preset="ready">High-readiness plant</button>
       <button id="reset" style="margin-left:auto">Reset</button>
       <a class="button" href="#saved">Saved plants</a>
+      <a class="button" href="#settings">Scoring model</a>
       <button type="button" data-print>Print report</button>
     </div>
     <p class="showing" id="showingTop"></p>
+    <p class="showing model-line" id="modelLine"></p>
   </header>
 
   <div class="grid">
@@ -134,8 +136,34 @@
     </div>
   </section>
 
+  <section class="settings" id="settings" aria-labelledby="settingsTitle">
+    <h2 class="section-title" id="settingsTitle">Scoring model</h2>
+    <p class="section-lede">Change the priority weights, the verdict and build-vs-buy thresholds, and the criteria the scorecard uses. Changes apply once you save them, in this browser only. Saved plants are kept and re-scored under the model in use, and any saved under a different model are marked.</p>
+    <div class="store-msg" id="modelMsg" role="status" hidden></div>
+
+    <div class="card">
+      <h3>Edit the model</h3>
+      <p class="model-status" id="modelStatus"></p>
+      <form id="modelForm" novalidate></form>
+      <p class="status" id="modelFormStatus" role="status"></p>
+      <p class="field-error" id="modelFormError" role="alert" hidden></p>
+    </div>
+
+    <div class="card model-files">
+      <h3>Share or back up the model</h3>
+      <p class="hint">Download the model the scorecard uses as a JSON file, or use the model from a JSON file downloaded from this tool, including a file of saved plants. Using a file's model doesn't import its plants.</p>
+      <div class="form-actions">
+        <button type="button" id="modelDownload">Download this model</button>
+        <button type="button" id="modelUpload" aria-haspopup="dialog">Use a model from a file…</button>
+        <input type="file" id="modelFile" accept=".json,application/json" hidden>
+      </div>
+      <p class="status" id="modelFileStatus" role="status"></p>
+      <p class="field-error" id="modelFileError" role="alert" hidden></p>
+    </div>
+  </section>
+
   <div class="note">
-    <b>How it works.</b> Each dimension is the average of its criteria (scored 1–5, weak→strong), scaled to 0–100; the overall score is a priority-weighted average of the five dimensions — a weighted decision model. The verdict bands are Adopt &amp; Scale (80+), Pilot (60–79), Prepare (40–59), and Not Ready (&lt;40). Figures shown on load are an <b>example plant</b>, not real data.
+    <b>How it works.</b> Each dimension is the average of its criteria (scored 1–5, weak→strong), scaled to 0–100; the overall score is a priority-weighted average of the five dimensions — a weighted decision model. <span id="howBands">The verdict bands are Adopt &amp; Scale (80+), Pilot (60–79), Prepare (40–59), and Not Ready (&lt;40).</span> Figures shown on load are an <b>example plant</b>, not real data.
     <div class="courses">Grounded in EMGT 750 (Engineering Management) · 852 (Technical Leadership) · 806 (Financial Aspects of Technology) · 810 (Quantitative Decision Making) · 821 (Strategic Management of Technology) · 846 (Systems Engineering) · PFS 802 (Managing Teams &amp; Leading People)</div>
   </div>
 </div>
