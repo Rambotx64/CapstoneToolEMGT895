@@ -308,7 +308,7 @@ button.primary:disabled:hover{background:var(--brand)}
   .report-meta{display:flex;flex-wrap:wrap;gap:2pt 18pt;margin:6pt 0 0;font-size:9pt}
   .report-meta div{display:flex;gap:4pt}
   .report-meta div[hidden]{display:none}
-  .report-meta dt{font-weight:600}
+  .report-meta dt{flex:none;font-weight:600}
   .report-meta dt::after{content:":"}
   .report-meta dd{margin:0}
   .report-notice{margin:10pt 0 0;padding:6pt 9pt;border:1.5pt solid #000;font-weight:600;overflow-wrap:anywhere}
@@ -329,7 +329,8 @@ button.primary:disabled:hover{background:var(--brand)}
   .report-table thead th{border-bottom:1.5pt solid #000;font-size:8pt;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
   .report-table tbody{break-inside:avoid}
   .report-dimension th,.report-dimension td{padding-top:5pt;font-weight:700;border-top:1pt solid #000}
-  .report-criterion th{padding-left:16pt;font-weight:400}
+  .report-criterion th{padding-left:16pt;font-weight:400;overflow-wrap:anywhere}
+  .report-omitted{margin:6pt 0 0;padding:4pt 8pt;border:1pt solid #000;font-size:9pt;font-weight:600}
   .report-table .report-num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
   .report-total th,.report-total td{font-weight:700;border-top:1.5pt solid #000;border-bottom:1.5pt solid #000}
   .report-tag{display:inline-block;margin-left:4pt;padding:0 4pt;border:1pt solid #000;border-radius:2pt;font-size:7.5pt;font-weight:600;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}

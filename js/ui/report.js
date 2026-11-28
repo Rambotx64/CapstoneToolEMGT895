@@ -3,8 +3,8 @@
 // on background colors, which browsers leave out of prints by default.
 
 import { modelHash } from "../plants.js";
-import { buildVsBuyReason, callExplanation, callLabel, methodSentences } from "../report.js";
-import { changesText, versionLabel } from "../settings.js";
+import { buildVsBuyReason, callExplanation, callLabel, methodSentences, omissionText, reportOmission } from "../report.js";
+import { versionLabel } from "../settings.js";
 import { el, svgEl } from "./dom.js";
 import { createRadar } from "./radar.js";
 
@@ -95,6 +95,8 @@ function build(model, container, exampleName) {
   const radarSvg = svgEl("svg", { class: "radar", viewBox: "0 0 348 300", role: "img" });
   const radar = createRadar(radarSvg, model.dimensions);
   const table = el("table", { class: "report-table" });
+  const omission = reportOmission(model); // null, or why the criterion rows are left out
+  const omitted = el("p", { class: "report-omitted", hidden: "" });
   const notesText = el("p");
   const notes = el("section", { class: "report-notes", hidden: "" }, el("h2", {}, "Notes"), notesText);
 
@@ -142,6 +144,7 @@ function build(model, container, exampleName) {
       ),
     ),
     table,
+    omitted,
     notes,
     el(
       "section",
@@ -156,8 +159,11 @@ function build(model, container, exampleName) {
     ),
   );
 
-  function drawTable(form, result) {
+  /** The table of scores. Criterion rows are left out when reportOmission() says so, and omitted says why. */
+  function drawTable(form, result, showing) {
     const { min, max } = model.scale;
+    omitted.hidden = !omission;
+    omitted.textContent = omission ? omissionText(omission, { inCsv: Boolean(showing.plant) && !showing.edited }) : "";
     const groups = model.dimensions.map((dimension, d) => {
       const priority = form.priorities[d];
       const heading = [`${d + 1}. ${dimension.name}`];
@@ -172,26 +178,34 @@ function build(model, container, exampleName) {
           el("td", {}, `${priority} (weight ${model.weights[priority]})`),
           el("td", { class: "report-num" }, `${Math.round(result.dimensionScores[d])} / 100`),
         ),
-        ...dimension.criteria.map((criterion, c) =>
-          el(
-            "tr",
-            { class: "report-criterion" },
-            el("th", { scope: "row" }, criterion.name),
-            el("td", {}),
-            el("td", { class: "report-num" }, `${form.scores[d][c]} / ${max}`),
-          ),
-        ),
+        ...(omission
+          ? []
+          : dimension.criteria.map((criterion, c) =>
+              el(
+                "tr",
+                { class: "report-criterion" },
+                el("th", { scope: "row" }, criterion.name),
+                el("td", {}),
+                el("td", { class: "report-num" }, `${form.scores[d][c]} / ${max}`),
+              ),
+            )),
       );
     });
     table.replaceChildren(
-      el("caption", {}, `Scores by dimension and criterion. Criteria are scored ${min} (weak) to ${max} (strong).`),
+      el(
+        "caption",
+        {},
+        omission
+          ? "Scores by dimension, out of 100."
+          : `Scores by dimension and criterion. Criteria are scored ${min} (weak) to ${max} (strong).`,
+      ),
       el(
         "thead",
         {},
         el(
           "tr",
           {},
-          el("th", { scope: "col" }, "Dimension and criteria"),
+          el("th", { scope: "col" }, omission ? "Dimension" : "Dimension and criteria"),
           el("th", { scope: "col" }, "Priority"),
           el("th", { scope: "col", class: "report-num" }, "Score"),
         ),
@@ -220,16 +234,14 @@ function build(model, container, exampleName) {
     notice.textContent = about.notice ?? "";
     notice.hidden = !about.notice;
 
-    // A saved plant scored under another model is re-scored under this one; the header says so. It
-    // goes in the header, not the method note, so the worst-case report still fits two pages.
+    // A saved plant scored under another model is re-scored under the one above; one short line in
+    // the header says which it was saved under. What changed between the models can be a long list,
+    // so it is shown in the app's saved-plant list and comparison, not here, and the report keeps to
+    // two pages.
     const standing = showing.plant?.standing;
     const otherModel = standing && !standing.onCurrent;
     savedUnderRow.hidden = !otherModel;
-    if (otherModel) {
-      status.textContent = `${about.status} It was saved under a different scoring model and is re-scored here under the current one.`;
-      const changed = standing.changes ? `; changed since: ${changesText(standing.changes)}` : "";
-      savedUnder.textContent = `version ${versionLabel(standing.savedHash)}${changed}`;
-    }
+    if (otherModel) savedUnder.textContent = `version ${versionLabel(standing.savedHash)}`;
 
     overall.textContent = String(result.overall);
     verdict.textContent = result.verdict.label;
@@ -254,7 +266,7 @@ function build(model, container, exampleName) {
         .join(", ")}.`,
     );
     radar.update(result.dimensionScores);
-    drawTable(form, result);
+    drawTable(form, result, showing);
 
     notesText.textContent = showing.notes.trim() ? showing.notes : "";
     notes.hidden = !showing.notes.trim();

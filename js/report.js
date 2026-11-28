@@ -1,7 +1,49 @@
 // Wording for the printed report and the exports that is worked out from a result, not looked up.
 // Pure: no DOM access. The scoring itself stays in model.js.
 
+import { DEFAULT_MODEL } from "./config.js";
 import { buildVsBuy } from "./model.js";
+
+/**
+ * The longest criterion name the printed report lists. The table's criterion column holds about 77
+ * characters of capital letters on one line (88 in Title Case), so 60 leaves a margin; the longest
+ * default name is 45.
+ */
+export const REPORT_NAME_MAX = 60;
+
+/**
+ * Whether the printed report leaves out the criterion rows, to stay within two pages (Aaron,
+ * 2026-11-27): it does when any dimension has more criteria than the tool's default model gives it,
+ * or any criterion name is longer than REPORT_NAME_MAX characters. A fixed rule on the model, not a
+ * measurement of the page. Returns null when the rows are printed, else
+ * { moreCriteria: [dimension names], longNames: count of names over the limit }.
+ */
+export function reportOmission(model) {
+  const moreCriteria = model.dimensions
+    .filter((dimension) => {
+      const reference = DEFAULT_MODEL.dimensions.find((candidate) => candidate.key === dimension.key);
+      return dimension.criteria.length > (reference?.criteria.length ?? 0);
+    })
+    .map((dimension) => dimension.name);
+  const longNames = model.dimensions.flatMap((dimension) => dimension.criteria).filter((c) => c.name.length > REPORT_NAME_MAX).length;
+  return moreCriteria.length || longNames ? { moreCriteria, longNames } : null;
+}
+
+/**
+ * The report's sentence saying why the criterion rows are left out and where to find them. inCsv:
+ * the scores shown are those of a saved plant, so its CSV export has them.
+ */
+export function omissionText({ moreCriteria, longNames }, { inCsv }) {
+  const reasons = [];
+  if (moreCriteria.length) reasons.push(`the scoring model has more criteria than the tool's default in ${listWithAnd(moreCriteria)}`);
+  if (longNames) {
+    reasons.push(`${longNames === 1 ? "a criterion name is" : `${longNames} criterion names are`} longer than ${REPORT_NAME_MAX} characters`);
+  }
+  const where = inCsv
+    ? "They are in the plant's CSV export (Export and import, Download CSV)."
+    : "Save the plant, then use Download CSV under Export and import to get them.";
+  return `Criterion scores are left out of this report to keep it to two pages, because ${reasons.join(" and ")}. ${where}`;
+}
 
 /** The call itself, without the explanation after the dash: "Lean buy", "Prepare, then buy". */
 export const callLabel = (text) => text.split(" — ")[0];

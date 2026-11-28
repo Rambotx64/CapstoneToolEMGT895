@@ -9,7 +9,10 @@ import {
   callLabel,
   dateStamp,
   fileSlug,
+  REPORT_NAME_MAX,
   methodSentences,
+  omissionText,
+  reportOmission,
   shownAgainst,
 } from "../js/report.js";
 import { draftFromModel, modelFromDraft } from "../js/settings.js";
@@ -128,6 +131,81 @@ describe("methodSentences", () => {
     const text = methodSentences(model).join(" ");
     assert.match(text, /High 4/);
     assert.match(text, /Pilot 65–79, Prepare 40–64/);
+  });
+});
+
+describe("criterion rows left out of a long report (Aaron, 2026-11-27)", () => {
+  /** The default model, with its draft changed by edit(draft) and saved as Settings would. */
+  const edited = (edit) => {
+    const draft = draftFromModel(DEFAULT_MODEL);
+    edit(draft);
+    const { model, problems } = modelFromDraft(DEFAULT_MODEL, draft);
+    assert.deepEqual(problems, []);
+    return model;
+  };
+  const extra = (n) => ({ key: `c-${String(n).padStart(8, "0")}`, name: `Added criterion ${n}`, anchors: { 1: "a", 3: "b", 5: "c" } });
+
+  test("the threshold is 60 characters, above every default criterion name", () => {
+    assert.equal(REPORT_NAME_MAX, 60);
+    const longest = Math.max(...DEFAULT_MODEL.dimensions.flatMap((d) => d.criteria.map((c) => c.name.length)));
+    assert.ok(longest <= REPORT_NAME_MAX, `longest default name is ${longest}`);
+  });
+
+  test("the default model prints every criterion row", () => {
+    assert.equal(reportOmission(DEFAULT_MODEL), null);
+  });
+
+  test("so does an edit within the default counts and names of 60 characters or fewer", () => {
+    const model = edited((d) => {
+      Object.assign(d.weights, { High: "4" });
+      d.criteria.strategy[0].name = "x".repeat(REPORT_NAME_MAX);
+      d.criteria.economic.splice(0, 2); // fewer criteria than the default is fine
+      d.criteria.risk.splice(2, 1, extra(1)); // one replaced: still three
+    });
+    assert.equal(reportOmission(model), null);
+  });
+
+  test("a dimension with one criterion more than the default leaves the rows out", () => {
+    const model = edited((d) => d.criteria.risk.push(extra(1)));
+    assert.deepEqual(reportOmission(model), { moreCriteria: ["Risk & Governance"], longNames: 0 });
+  });
+
+  test("moving criteria between dimensions counts per dimension, not in total", () => {
+    const model = edited((d) => {
+      d.criteria.economic.pop();
+      d.criteria.risk.push(extra(1));
+    });
+    assert.equal(model.dimensions.flatMap((dim) => dim.criteria).length, 15);
+    assert.deepEqual(reportOmission(model).moreCriteria, ["Risk & Governance"]);
+  });
+
+  test("a criterion name of 61 characters leaves the rows out", () => {
+    const model = edited((d) => (d.criteria.workforce[1].name = "x".repeat(REPORT_NAME_MAX + 1)));
+    assert.deepEqual(reportOmission(model), { moreCriteria: [], longNames: 1 });
+  });
+
+  test("the largest models the app allows leave the rows out", () => {
+    const model = edited((d) => {
+      for (const list of Object.values(d.criteria)) {
+        list.forEach((criterion, i) => (criterion.name = `${i} ${"y".repeat(200)}`.slice(0, 200)));
+        while (list.length < 30) list.push({ ...extra(list.length), name: `${list.length} ${"z".repeat(200)}`.slice(0, 200) });
+      }
+    });
+    const omission = reportOmission(model);
+    assert.equal(omission.moreCriteria.length, 5);
+    assert.equal(omission.longNames, 150);
+  });
+
+  test("the report says why, and where the scores are", () => {
+    assert.equal(
+      omissionText({ moreCriteria: ["Risk & Governance"], longNames: 0 }, { inCsv: true }),
+      "Criterion scores are left out of this report to keep it to two pages, because the scoring model has more criteria than the tool's default in Risk & Governance. They are in the plant's CSV export (Export and import, Download CSV).",
+    );
+    assert.equal(
+      omissionText({ moreCriteria: ["Strategic Fit", "Risk & Governance"], longNames: 2 }, { inCsv: false }),
+      "Criterion scores are left out of this report to keep it to two pages, because the scoring model has more criteria than the tool's default in Strategic Fit and Risk & Governance and 2 criterion names are longer than 60 characters. Save the plant, then use Download CSV under Export and import to get them.",
+    );
+    assert.match(omissionText({ moreCriteria: [], longNames: 1 }, { inCsv: true }), /because a criterion name is longer than 60 characters\./);
   });
 });
 
