@@ -3,7 +3,7 @@
 // on background colors, which browsers leave out of prints by default.
 
 import { modelHash } from "../plants.js";
-import { buildVsBuyReason, callExplanation, callLabel, methodSentences, omissionText, reportOmission } from "../report.js";
+import { buildVsBuyReason, callExplanation, callLabel, joinedNotes, methodSentences, omissionText, reportOmission } from "../report.js";
 import { versionLabel } from "../settings.js";
 import { el, svgEl } from "./dom.js";
 import { createRadar } from "./radar.js";
@@ -268,7 +268,8 @@ function build(model, container, exampleName) {
     radar.update(result.dimensionScores);
     drawTable(form, result, showing);
 
-    notesText.textContent = showing.notes.trim() ? showing.notes : "";
+    // Line breaks are joined with " / " so notes of many short lines stay within two pages.
+    notesText.textContent = showing.notes.trim() ? joinedNotes(showing.notes) : "";
     notes.hidden = !showing.notes.trim();
   };
 }

@@ -9,7 +9,9 @@ import {
   callLabel,
   dateStamp,
   fileSlug,
+  NOTES_SEPARATOR,
   REPORT_NAME_MAX,
+  joinedNotes,
   methodSentences,
   omissionText,
   reportOmission,
@@ -206,6 +208,55 @@ describe("criterion rows left out of a long report (Aaron, 2026-11-27)", () => {
       "Criterion scores are left out of this report to keep it to two pages, because the scoring model has more criteria than the tool's default in Strategic Fit and Risk & Governance and 2 criterion names are longer than 60 characters. Save the plant, then use Download CSV under Export and import to get them.",
     );
     assert.match(omissionText({ moreCriteria: [], longNames: 1 }, { inCsv: true }), /because a criterion name is longer than 60 characters\./);
+  });
+});
+
+describe("notes in the printed report: line breaks joined (Aaron, 2026-11-27)", () => {
+  const nonSpace = (text) => text.replace(/\s/g, "");
+
+  test("lines are joined with “ / ”", () => {
+    assert.equal(NOTES_SEPARATOR, " / ");
+    assert.equal(joinedNotes("Checked camera mounts\nChecked lighting\nChecked labels"), "Checked camera mounts / Checked lighting / Checked labels");
+  });
+
+  test("notes with no line break print exactly as written", () => {
+    for (const notes of ["Scored with the QA lead.", "  Two  spaces  kept.  ", "a / b", "", "Querétaro — “quoted”"]) {
+      assert.equal(joinedNotes(notes), notes);
+    }
+  });
+
+  test("blank lines are collapsed, including lines of spaces only", () => {
+    assert.equal(joinedNotes("First paragraph.\n\n\nSecond paragraph.\n   \n\tThird."), "First paragraph. / Second paragraph. / Third.");
+  });
+
+  test("Windows and old Mac line ends count as line breaks", () => {
+    assert.equal(joinedNotes("One\r\nTwo\r\n\r\nThree"), "One / Two / Three");
+    assert.equal(joinedNotes("One\rTwo"), "One / Two");
+    assert.equal(joinedNotes("Mixed\r\nends\nand\rmore"), "Mixed / ends / and / more");
+  });
+
+  test("leading and trailing line breaks are dropped", () => {
+    assert.equal(joinedNotes("\n\nOnly item\n"), "Only item");
+    assert.equal(joinedNotes("\r\nFirst\nSecond\r\n\r\n"), "First / Second");
+  });
+
+  test("a note that is only line breaks prints as nothing", () => {
+    assert.equal(joinedNotes("\n\n\r\n \n"), "");
+  });
+
+  test("every character other than line breaks and end-of-line spaces stays, in order", () => {
+    let notes = "";
+    while (notes.length < 2000) notes += `Checked item ${notes.length} — “ok”; next/step\n`;
+    notes = notes.slice(0, 2000);
+    const joined = joinedNotes(notes);
+    assert.equal(nonSpace(joined.split(NOTES_SEPARATOR).join("")), nonSpace(notes));
+    assert.ok(!/[\r\n]/.test(joined));
+  });
+
+  test("the input is left as it was", () => {
+    const notes = "A\nB";
+    joinedNotes(notes);
+    assert.equal(notes, "A\nB");
   });
 });
 

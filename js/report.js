@@ -45,6 +45,25 @@ export function omissionText({ moreCriteria, longNames }, { inCsv }) {
   return `Criterion scores are left out of this report to keep it to two pages, because ${reasons.join(" and ")}. ${where}`;
 }
 
+/** What the printed report puts between the lines of a plant's notes. */
+export const NOTES_SEPARATOR = " / ";
+
+/**
+ * A plant's notes as the printed report shows them (Aaron, 2026-11-27): one run of text, its lines
+ * joined with NOTES_SEPARATOR, so notes written as many short lines can't push the report past two
+ * pages. Blank lines are dropped and the spaces at the ends of each line trimmed; every other
+ * character stays. Notes with no line break are returned exactly as they are. The stored notes,
+ * the notes field, the CSV and the JSON keep their line breaks.
+ */
+export function joinedNotes(notes) {
+  if (!/[\r\n]/.test(notes)) return notes;
+  return notes
+    .split(/\r\n|\r|\n/)
+    .map((line) => line.trim())
+    .filter((line) => line !== "")
+    .join(NOTES_SEPARATOR);
+}
+
 /** The call itself, without the explanation after the dash: "Lean buy", "Prepare, then buy". */
 export const callLabel = (text) => text.split(" — ")[0];
 
