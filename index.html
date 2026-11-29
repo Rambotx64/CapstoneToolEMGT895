@@ -33,8 +33,12 @@
     <p class="showing model-line" id="modelLine"></p>
   </header>
 
+  <main>
   <div class="grid">
-    <div class="inputs" id="inputs"></div>
+    <section class="inputs" aria-labelledby="inputsTitle">
+      <h2 class="sr-only" id="inputsTitle">Score the plant</h2>
+      <div id="inputs"></div>
+    </section>
 
     <div class="results">
       <div class="card">
@@ -164,11 +168,12 @@
       <p class="field-error" id="modelFileError" role="alert" hidden></p>
     </div>
   </section>
+  </main>
 
-  <div class="note">
+  <footer class="note">
     <b>How it works.</b> Each dimension is the average of its criteria (scored 1–5, weak→strong), scaled to 0–100; the overall score is a priority-weighted average of the five dimensions — a weighted decision model. <span id="howBands">The verdict bands are Adopt &amp; Scale (80+), Pilot (60–79), Prepare (40–59), and Not Ready (&lt;40).</span> Figures shown on load are an <b>example plant</b>, not real data.
     <div class="courses">Grounded in EMGT 750 (Engineering Management) · 852 (Technical Leadership) · 806 (Financial Aspects of Technology) · 810 (Quantitative Decision Making) · 821 (Strategic Management of Technology) · 846 (Systems Engineering) · PFS 802 (Managing Teams &amp; Leading People)</div>
-  </div>
+  </footer>
 </div>
 
 <section class="report" id="report" aria-label="Printable report"></section>

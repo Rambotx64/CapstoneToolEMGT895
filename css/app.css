@@ -2,7 +2,7 @@
 :root{color-scheme:light}
 :root{
   --ground:#EFF2F8; --surface:#FFFFFF; --surface2:#F3F6FB; --inset:#E9EEF6;
-  --ink:#1A2138; --muted:#5B6480; --faint:#8A93AE; --line:#D6DEEA; --line2:#C4CEDE;
+  --ink:#1A2138; --muted:#5B6480; --faint:#636C88; --line:#D6DEEA; --line2:#C4CEDE;
   --navy:#1E2761; --brand:#3457C4; --brand-soft:#D9E1F7;
   --go:#2E7D57; --pilot:#2C7E93; --prep:#B67F26; --stop:#B4462F;
   /* Text on navy and verdict fills. White on --prep is only 3.5:1, so it keeps dark text in both themes. */
@@ -16,7 +16,7 @@
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --ground:#0D1220; --surface:#151C2E; --surface2:#1B2438; --inset:#212C46;
-    --ink:#E9EDF7; --muted:#9AA5C2; --faint:#6C7797; --line:#2A3450; --line2:#374466;
+    --ink:#E9EDF7; --muted:#9AA5C2; --faint:#818CAA; --line:#2A3450; --line2:#374466;
     --navy:#8EA0E6; --brand:#7E9BF0; --brand-soft:#26314F;
     --go:#4FB585; --pilot:#54B6CE; --prep:#E0AE5A; --stop:#E07C63;
     --on-fill:#0D1220;
@@ -27,7 +27,7 @@
 }
 :root[data-theme="dark"]{
   --ground:#0D1220; --surface:#151C2E; --surface2:#1B2438; --inset:#212C46;
-  --ink:#E9EDF7; --muted:#9AA5C2; --faint:#6C7797; --line:#2A3450; --line2:#374466;
+  --ink:#E9EDF7; --muted:#9AA5C2; --faint:#818CAA; --line:#2A3450; --line2:#374466;
   --navy:#8EA0E6; --brand:#7E9BF0; --brand-soft:#26314F;
   --go:#4FB585; --pilot:#54B6CE; --prep:#E0AE5A; --stop:#E07C63;
   --on-fill:#0D1220;
