@@ -8,7 +8,7 @@ A decision-support tool for engineering managers deciding whether, when and how 
 
 It was built for the EMGT 895 capstone, "An Engineering Manager's Framework for Adopting AI in Manufacturing Quality Control" (KU Edwards).
 
-**Use it online:** `https://<github-user>.github.io/<repo>/` _(link to be added after the first deploy)_
+**Use it online:** <https://rambotx64.github.io/CapstoneToolEMGT895/>
 
 > **Example data only.** Every figure that ships with this tool is an **example plant**, not real data. That includes the scores shown when the page opens, the three example plants (Balanced mid-size, Data-poor plant and High-readiness plant) and the worked example in this README. They were made up to show how the tool works and describe no real plant.
 
@@ -146,7 +146,7 @@ The prototype's look and its scoring were kept, apart from a light-mode contrast
 
 ## Deployment
 
-The site is served by GitHub Pages from the `main` branch, at the repository root. Every link and file reference is relative, so it works from the `/<repo>/` address GitHub gives a project site, and the empty `.nojekyll` file tells GitHub Pages to publish the files as they are.
+The site is served by GitHub Pages from the `main` branch, at the repository root, at <https://rambotx64.github.io/CapstoneToolEMGT895/>. Every link and file reference is relative, so it works from the `/CapstoneToolEMGT895/` path GitHub gives a project site, and the empty `.nojekyll` file tells GitHub Pages to publish the files as they are.
 
 ## Academic grounding
 
