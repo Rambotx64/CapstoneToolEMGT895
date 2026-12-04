@@ -1,38 +1,40 @@
 /* Form controls keep their light rendering in both themes, as in the prototype. */
 :root{color-scheme:light}
 :root{
-  --ground:#EFF2F8; --surface:#FFFFFF; --surface2:#F3F6FB; --inset:#E9EEF6;
-  --ink:#1A2138; --muted:#5B6480; --faint:#636C88; --line:#D6DEEA; --line2:#C4CEDE;
-  --navy:#1E2761; --brand:#3457C4; --brand-soft:#D9E1F7;
+  /* Monochrome (Aaron, 2026-12-03): neutral greys and a charcoal accent; color is kept for the
+     verdicts and the comparison chart's plants. --navy is the accent's fill tone (name kept from the prototype). */
+  --ground:#F1F1F1; --surface:#FFFFFF; --surface2:#F6F6F6; --inset:#E9E9E9;
+  --ink:#1C1C1E; --muted:#58585D; --faint:#67676C; --line:#DDDDDF; --line2:#CACACD;
+  --navy:#2B2B2E; --brand:#2B2B2E; --brand-soft:#E4E4E6;
   --go:#2E7D57; --pilot:#2C7E93; --prep:#B67F26; --stop:#B4462F;
   /* Text on navy and verdict fills. White on --prep is only 3.5:1, so it keeps dark text in both themes. */
-  --on-fill:#FFFFFF; --on-prep:#0D1220;
+  --on-fill:#FFFFFF; --on-prep:#121213;
   /* Plants in a comparison. Each also has its own line pattern and marker shape. */
   --series1:#3457C4; --series2:#B4531C; --series3:#1D7A5A; --series4:#9B3A8D;
   /* Text field borders: 3:1 against the field and the card, for WCAG 1.4.11. */
-  --field-line:#7A839D;
-  --shadow:0 1px 2px rgba(26,33,56,.05), 0 10px 26px rgba(26,33,56,.07);
+  --field-line:#858589;
+  --shadow:0 1px 2px rgba(0,0,0,.05), 0 10px 26px rgba(0,0,0,.07);
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --ground:#0D1220; --surface:#151C2E; --surface2:#1B2438; --inset:#212C46;
-    --ink:#E9EDF7; --muted:#9AA5C2; --faint:#818CAA; --line:#2A3450; --line2:#374466;
-    --navy:#8EA0E6; --brand:#7E9BF0; --brand-soft:#26314F;
+    --ground:#121213; --surface:#1B1B1D; --surface2:#222225; --inset:#2B2B2E;
+    --ink:#EDEDEF; --muted:#AAAAB0; --faint:#909096; --line:#303034; --line2:#404045;
+    --navy:#D4D4D8; --brand:#E4E4E7; --brand-soft:#333337;
     --go:#4FB585; --pilot:#54B6CE; --prep:#E0AE5A; --stop:#E07C63;
-    --on-fill:#0D1220;
+    --on-fill:#121213;
     --series1:#7E9BF0; --series2:#EE9F64; --series3:#5BC49A; --series4:#E28AD5;
-    --field-line:#6F7BA0;
+    --field-line:#77777D;
     --shadow:0 1px 2px rgba(0,0,0,.3), 0 12px 30px rgba(0,0,0,.4);
   }
 }
 :root[data-theme="dark"]{
-  --ground:#0D1220; --surface:#151C2E; --surface2:#1B2438; --inset:#212C46;
-  --ink:#E9EDF7; --muted:#9AA5C2; --faint:#818CAA; --line:#2A3450; --line2:#374466;
-  --navy:#8EA0E6; --brand:#7E9BF0; --brand-soft:#26314F;
+  --ground:#121213; --surface:#1B1B1D; --surface2:#222225; --inset:#2B2B2E;
+  --ink:#EDEDEF; --muted:#AAAAB0; --faint:#909096; --line:#303034; --line2:#404045;
+  --navy:#D4D4D8; --brand:#E4E4E7; --brand-soft:#333337;
   --go:#4FB585; --pilot:#54B6CE; --prep:#E0AE5A; --stop:#E07C63;
-  --on-fill:#0D1220;
+  --on-fill:#121213;
   --series1:#7E9BF0; --series2:#EE9F64; --series3:#5BC49A; --series4:#E28AD5;
-  --field-line:#6F7BA0;
+  --field-line:#77777D;
   --shadow:0 1px 2px rgba(0,0,0,.3), 0 12px 30px rgba(0,0,0,.4);
 }
 *{box-sizing:border-box}
@@ -228,7 +230,7 @@ button.primary:disabled:hover{background:var(--brand)}
 
 /* dialogs */
 .dialog{width:min(30rem,calc(100vw - 32px));max-height:calc(100vh - 32px);padding:20px 22px;border:1px solid var(--line2);border-radius:12px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
-.dialog::backdrop{background:rgba(13,18,32,.55)}
+.dialog::backdrop{background:rgba(18,18,19,.55)}
 .dialog h2{font-size:19px;font-weight:700;letter-spacing:-.01em;margin-bottom:8px;overflow-wrap:anywhere}
 .dialog p{margin:0 0 16px;font-size:14px;color:var(--muted);overflow-wrap:anywhere}
 .dialog .field{margin-bottom:16px}

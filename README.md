@@ -138,7 +138,7 @@ The tests check that the three example plants get the same dimension scores, ove
 
 ### Changes from the prototype
 
-The prototype's look and its scoring were kept, apart from a light-mode contrast fix and three rule changes that make the results agree with each other:
+The prototype's layout and fonts were kept. Its colors changed: a neutral grey scheme with a charcoal accent replaced its blue tint, keeping color for the verdicts and the comparison chart, and text too faint to read easily was darkened to meet WCAG AA contrast. Its scoring was kept apart from three rule changes that make the results agree with each other:
 
 - "Not yet" applies below 40, where Prepare starts (the prototype used below 45, so a plant at 40–44 read "Prepare" and "Not yet" at once).
 - "Lean buy" starts at 60, where Pilot starts (the prototype used 55).

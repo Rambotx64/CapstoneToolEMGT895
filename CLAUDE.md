@@ -4,6 +4,7 @@
 A hosted, static web app version of the **AI Adoption Readiness Scorecard**, the decision-support tool for Aaron's EMGT 895 capstone, "An Engineering Manager's Framework for Adopting AI in Manufacturing Quality Control" (KU Edwards). A manager scores a plant across five management **dimensions** (never call them "lenses"), and the tool returns a readiness verdict, a build-vs-buy call, and the biggest gap to close.
 
 The starting point is `legacy/scorecard-v1.html` (a single-file prototype). Preserve its scoring logic and visual identity unless a change below says otherwise.
+- Monochrome palette (Aaron, 2026-12-03): the blue tint is gone. Backgrounds, text greys and borders are neutral grey, and the accent (pressed buttons, dimension numbers, sliders, links, focus rings, the single-plant radar and bars) is charcoal, light grey in dark mode. Color is kept only for the verdict colors and the comparison chart's plant colors. Layout and fonts are unchanged, and all text still meets 4.5:1 in both themes.
 
 ## Audience and tone
 Engineering managers and capstone reviewers. Management-level language, not ML jargon. Every figure that ships with the app is labeled as an **example plant**, not real data.
